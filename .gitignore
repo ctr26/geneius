@@ -1,4 +1,29 @@
+# Node / build
 node_modules/
+dist/
+dist-ssr/
+*.local
+*.log
+logs/
+*-debug.log*
+
+# OS
 .DS_Store
+.idea/
+*.sw?
 *.swp
 *~
+*.njsproj
+*.ntvs*
+*.sln
+*.suo
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+
+# Test artefacts
+coverage/
+playwright-report/
+test-results/
+.playwright/

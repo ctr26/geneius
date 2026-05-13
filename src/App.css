@@ -1,0 +1,24 @@
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.app header h1 {
+  margin: 0 0 16px;
+}
+
+.app .tagline {
+  color: var(--text);
+  font-size: 20px;
+  margin: 0 0 48px;
+}
+
+.app .placeholder {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  background: var(--code-bg);
+  text-align: left;
+}

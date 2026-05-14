@@ -3,7 +3,11 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 
 interface ProgressState {
   clearedPathways: string[]
+  /** Best star count (0..3) achieved per pathway id. */
+  bestStars: Record<string, number>
   markCleared: (pathwayId: string) => void
+  /** Record a win with a star rating, taking max() with any prior best. */
+  recordWin: (pathwayId: string, stars: number) => void
   clearAll: () => void
 }
 
@@ -29,11 +33,23 @@ export const useProgressStore = create<ProgressState>()(
   persist(
     (set, get) => ({
       clearedPathways: [],
+      bestStars: {},
       markCleared: (pathwayId) => {
         if (get().clearedPathways.includes(pathwayId)) return
         set({ clearedPathways: [...get().clearedPathways, pathwayId] })
       },
-      clearAll: () => set({ clearedPathways: [] }),
+      recordWin: (pathwayId, stars) => {
+        const clamped = Math.max(0, Math.min(3, Math.floor(stars)))
+        const priorEntry = get().bestStars[pathwayId]
+        const next = priorEntry === undefined ? clamped : Math.max(priorEntry, clamped)
+        if (!get().clearedPathways.includes(pathwayId)) {
+          set({ clearedPathways: [...get().clearedPathways, pathwayId] })
+        }
+        if (priorEntry === undefined || next !== priorEntry) {
+          set({ bestStars: { ...get().bestStars, [pathwayId]: next } })
+        }
+      },
+      clearAll: () => set({ clearedPathways: [], bestStars: {} }),
     }),
     { name: 'phylogenius-progress', storage },
   ),

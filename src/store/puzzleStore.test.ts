@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PathwayGraph } from '../data/types'
 import { usePuzzleStore } from './puzzleStore'
 
@@ -21,7 +21,11 @@ const pathway: PathwayGraph = {
 
 describe('puzzleStore', () => {
   beforeEach(() => {
-    usePuzzleStore.setState({ puzzle: null, lastCheck: null })
+    usePuzzleStore.setState({ puzzle: null, lastCheck: null, startedAt: null, lastScore: null })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('starts a puzzle from a pathway', () => {
@@ -63,5 +67,77 @@ describe('puzzleStore', () => {
     expect(usePuzzleStore.getState().puzzle!.placements).toHaveLength(1)
     usePuzzleStore.getState().reset()
     expect(usePuzzleStore.getState().puzzle!.placements).toHaveLength(0)
+  })
+
+  it('start records the wall-clock timestamp and clears lastScore', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-05-14T00:00:00Z'))
+    usePuzzleStore.setState({ lastScore: 999 })
+    usePuzzleStore.getState().start(pathway)
+    const startedAt = usePuzzleStore.getState().startedAt
+    expect(startedAt).toBe(Date.parse('2026-05-14T00:00:00Z'))
+    expect(usePuzzleStore.getState().lastScore).toBeNull()
+  })
+
+  it('check computes lastScore from correct, hintsUsed and elapsed', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-05-14T00:00:00Z'))
+    usePuzzleStore.getState().start(pathway)
+    // Advance 30 seconds — time penalty = 3.
+    vi.setSystemTime(new Date('2026-05-14T00:00:30Z'))
+    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
+    for (const h of hidden) {
+      usePuzzleStore
+        .getState()
+        .place({ regulator: h.regulator, target: h.target, kind: h.kind })
+    }
+    usePuzzleStore.getState().check()
+    // correct = hidden.length × 100 − timePenalty(3) − hintPenalty(0)
+    expect(usePuzzleStore.getState().lastScore).toBe(hidden.length * 100 - 3)
+  })
+
+  it('hint reveals the next hidden edge and bumps hintsUsed', () => {
+    usePuzzleStore.getState().start(pathway)
+    const before = usePuzzleStore.getState().puzzle!
+    const res = usePuzzleStore.getState().hint()
+    expect(res.ok).toBe(true)
+    const after = usePuzzleStore.getState().puzzle!
+    expect(after.revealedHints).toHaveLength(1)
+    expect(after.revealedHints[0]).toEqual(before.hiddenEdges[0])
+    expect(after.hintsUsed).toBe(1)
+  })
+
+  it('hint errors when no puzzle is active', () => {
+    const res = usePuzzleStore.getState().hint()
+    expect(res.ok).toBe(false)
+    if (!res.ok) expect(res.error).toMatch(/No active puzzle/)
+  })
+
+  it('hint errors when all hidden edges are revealed', () => {
+    usePuzzleStore.getState().start(pathway)
+    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
+    for (let i = 0; i < hidden.length; i++) {
+      const r = usePuzzleStore.getState().hint()
+      expect(r.ok).toBe(true)
+    }
+    const exhausted = usePuzzleStore.getState().hint()
+    expect(exhausted.ok).toBe(false)
+    if (!exhausted.ok) expect(exhausted.error).toMatch(/No more hints/)
+  })
+
+  it('hint penalty reduces the final score', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-05-14T00:00:00Z'))
+    usePuzzleStore.getState().start(pathway)
+    usePuzzleStore.getState().hint()
+    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
+    for (const h of hidden) {
+      usePuzzleStore
+        .getState()
+        .place({ regulator: h.regulator, target: h.target, kind: h.kind })
+    }
+    usePuzzleStore.getState().check()
+    // correct = hidden.length × 100 − 25 (one hint)
+    expect(usePuzzleStore.getState().lastScore).toBe(hidden.length * 100 - 25)
   })
 })

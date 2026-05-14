@@ -133,6 +133,125 @@
         { "id": "e9",  "regulator": "RELA",   "target": "TNF",    "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
         { "id": "e10", "regulator": "RELA",   "target": "IL6",    "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 }
       ]
+    },
+    {
+      "id": "insulin-pi3k-akt",
+      "name": "Insulin → PI3K-AKT signaling",
+      "description": "Insulin engages the insulin receptor (INSR), which phosphorylates IRS1; IRS1 recruits PI3K (PIK3CA) and activates AKT1. AKT1 drives mTORC1-mediated protein synthesis and shuts off GSK3β, allowing glycogen synthesis to proceed.",
+      "source": "hand-curated",
+      "difficulty": 2,
+      "genes": [
+        { "id": "INS",    "symbol": "INS",   "label": "Insulin ligand" },
+        { "id": "INSR",   "symbol": "INSR",  "label": "Insulin receptor" },
+        { "id": "IRS1",   "symbol": "IRS1",  "label": "Insulin receptor substrate 1" },
+        { "id": "PIK3CA", "symbol": "PI3K",  "label": "Phosphoinositide-3-kinase catalytic α" },
+        { "id": "AKT1",   "symbol": "AKT1",  "label": "AKT serine/threonine kinase 1" },
+        { "id": "MTOR",   "symbol": "mTOR",  "label": "Mechanistic target of rapamycin" },
+        { "id": "GSK3B",  "symbol": "GSK3β", "label": "Glycogen synthase kinase 3β" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "INS",    "target": "INSR",   "kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "INSR",   "target": "IRS1",   "kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "IRS1",   "target": "PIK3CA", "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "PIK3CA", "target": "AKT1",   "kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "AKT1",   "target": "MTOR",   "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "AKT1",   "target": "GSK3B",  "kind": "inhibitory", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "hedgehog",
+      "name": "Hedgehog (SHH) signaling",
+      "description": "PTCH1 normally inhibits SMO. Sonic hedgehog (SHH) binds PTCH1, relieving that inhibition; SMO then activates the GLI1 transcription factor, which drives MYC and CCND1. SUFU sequesters GLI1 in the absence of signal.",
+      "source": "hand-curated",
+      "difficulty": 3,
+      "genes": [
+        { "id": "SHH",   "symbol": "SHH",   "label": "Sonic hedgehog ligand" },
+        { "id": "PTCH1", "symbol": "PTCH1", "label": "Patched 1 receptor" },
+        { "id": "SMO",   "symbol": "SMO",   "label": "Smoothened" },
+        { "id": "SUFU",  "symbol": "SUFU",  "label": "Suppressor of fused" },
+        { "id": "GLI1",  "symbol": "GLI1",  "label": "GLI family zinc finger 1" },
+        { "id": "MYC",   "symbol": "MYC",   "label": "MYC proto-oncogene" },
+        { "id": "CCND1", "symbol": "CCND1", "label": "Cyclin D1" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "SHH",   "target": "PTCH1", "kind": "inhibitory", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "PTCH1", "target": "SMO",   "kind": "inhibitory", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "SMO",   "target": "GLI1",  "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "SUFU",  "target": "GLI1",  "kind": "inhibitory", "confidence": 0.91, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "GLI1",  "target": "MYC",   "kind": "activating", "confidence": 0.88, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "GLI1",  "target": "CCND1", "kind": "activating", "confidence": 0.88, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "notch",
+      "name": "Notch signaling",
+      "description": "Delta-like ligand (DLL1) on a neighbouring cell binds NOTCH1, triggering γ-secretase cleavage of the Notch intracellular domain (NICD). NICD partners with RBPJ (CSL) to drive HES1, which suppresses proneural genes such as ASCL1.",
+      "source": "hand-curated",
+      "difficulty": 3,
+      "genes": [
+        { "id": "DLL1",   "symbol": "DLL1",   "label": "Delta-like ligand 1" },
+        { "id": "NOTCH1", "symbol": "NOTCH1", "label": "Notch receptor 1" },
+        { "id": "NICD",   "symbol": "NICD",   "label": "Notch intracellular domain (cleaved)" },
+        { "id": "RBPJ",   "symbol": "RBPJ",   "label": "Recombining binding protein (CSL)" },
+        { "id": "HES1",   "symbol": "HES1",   "label": "Hairy/enhancer of split 1" },
+        { "id": "ASCL1",  "symbol": "ASCL1",  "label": "Achaete-scute family bHLH (proneural)" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "DLL1",   "target": "NOTCH1", "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "NOTCH1", "target": "NICD",   "kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "NICD",   "target": "RBPJ",   "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "RBPJ",   "target": "HES1",   "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "HES1",   "target": "ASCL1",  "kind": "inhibitory", "confidence": 0.91, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "hif1a-hypoxia",
+      "name": "HIF1α hypoxia response",
+      "description": "Under normoxia, prolyl hydroxylase EGLN1 hydroxylates HIF1α so that VHL targets it for degradation. Hypoxia stalls EGLN1, HIF1α accumulates, and drives VEGFA (angiogenesis), SLC2A1/GLUT1 (glucose import) and EPO (erythropoiesis).",
+      "source": "hand-curated",
+      "difficulty": 4,
+      "genes": [
+        { "id": "O2",     "symbol": "O₂",    "label": "Molecular oxygen" },
+        { "id": "EGLN1",  "symbol": "PHD2",  "label": "Prolyl hydroxylase domain 2" },
+        { "id": "VHL",    "symbol": "VHL",   "label": "Von Hippel-Lindau E3 ligase" },
+        { "id": "HIF1A",  "symbol": "HIF1α", "label": "Hypoxia-inducible factor 1 α" },
+        { "id": "VEGFA",  "symbol": "VEGFA", "label": "Vascular endothelial growth factor A" },
+        { "id": "SLC2A1", "symbol": "GLUT1", "label": "Glucose transporter 1" },
+        { "id": "EPO",    "symbol": "EPO",   "label": "Erythropoietin" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "O2",    "target": "EGLN1", "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "EGLN1", "target": "HIF1A", "kind": "inhibitory", "confidence": 0.95, "evidence": ["experimental"], "weight": 1.2 },
+        { "id": "e3", "regulator": "VHL",   "target": "HIF1A", "kind": "inhibitory", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "HIF1A", "target": "VEGFA", "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "HIF1A", "target": "SLC2A1","kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "HIF1A", "target": "EPO",   "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "jak-stat-il6",
+      "name": "JAK-STAT (IL-6) signaling",
+      "description": "Interleukin-6 binds IL6R, activating receptor-associated JAK1 kinase. JAK1 phosphorylates STAT3, which dimerises and drives acute-phase genes SAA1 and CRP, plus its own negative feedback through SOCS3 (which inhibits JAK1).",
+      "source": "hand-curated",
+      "difficulty": 4,
+      "genes": [
+        { "id": "IL6",   "symbol": "IL-6",  "label": "Interleukin 6 ligand" },
+        { "id": "IL6R",  "symbol": "IL6R",  "label": "IL-6 receptor" },
+        { "id": "JAK1",  "symbol": "JAK1",  "label": "Janus kinase 1" },
+        { "id": "STAT3", "symbol": "STAT3", "label": "Signal transducer and activator of transcription 3" },
+        { "id": "SOCS3", "symbol": "SOCS3", "label": "Suppressor of cytokine signaling 3" },
+        { "id": "SAA1",  "symbol": "SAA1",  "label": "Serum amyloid A1" },
+        { "id": "CRP",   "symbol": "CRP",   "label": "C-reactive protein" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "IL6",   "target": "IL6R",  "kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "IL6R",  "target": "JAK1",  "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "JAK1",  "target": "STAT3", "kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "STAT3", "target": "SOCS3", "kind": "activating", "confidence": 0.91, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "SOCS3", "target": "JAK1",  "kind": "inhibitory", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "STAT3", "target": "SAA1",  "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e7", "regulator": "STAT3", "target": "CRP",   "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 }
+      ]
     }
   ]
 }

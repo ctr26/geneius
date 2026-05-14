@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('phylogenius MVP', () => {
-  test('solves the MAPK tutorial puzzle', async ({ page }) => {
+  test('solves the MAPK tutorial puzzle and awards stars', async ({ page }) => {
     await page.goto('/')
 
     await expect(page.getByRole('heading', { name: /phylogenius/i })).toBeVisible()
@@ -20,6 +20,22 @@ test.describe('phylogenius MVP', () => {
 
     await expect(page.getByRole('dialog', { name: /solved/i })).toBeVisible()
     await expect(page.getByText(/Pathway reconstructed/i)).toBeVisible()
+    // HUD shows a positive score for this run.
+    const scoreEl = page.getByTestId('hud-score')
+    await expect(scoreEl).toBeVisible()
+    const scoreText = (await scoreEl.textContent())?.trim() ?? ''
+    expect(Number(scoreText)).toBeGreaterThan(0)
+    // Win modal also surfaces the score.
+    await expect(page.getByTestId('win-score')).toBeVisible()
+
+    // Returning to level select should show at least one filled star next to
+    // MAPK (the d=1 tutorial only has one hidden edge, so the maximum score
+    // achievable in this flow is one star).
+    await page.getByRole('link', { name: /Pick the next puzzle/i }).click()
+    await expect(page.getByRole('heading', { name: /phylogenius/i })).toBeVisible()
+    const starsText =
+      (await page.getByTestId('level-stars-mapk-cascade').textContent()) ?? ''
+    expect(starsText).toMatch(/^★/)
   })
 
   test('rejects a placement with the wrong direction', async ({ page }) => {

@@ -17,6 +17,7 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install --with-deps",
     "build:data": "tsx scripts/build-data/index.ts",
+    "build:data:check": "tsx scripts/build-data/index.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {

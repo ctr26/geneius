@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { GenePalette } from '../components/GenePalette'
 import { HUD } from '../components/HUD'
 import { PathwayBoard } from '../components/PathwayBoard'
+import { PerturbationPanel } from '../components/PerturbationPanel'
 import { findPathway, loadPathwayCollection } from '../data/loader'
 import type { PathwayGraph } from '../data/types'
 import { starsForScore } from '../engine/scoring'
@@ -17,11 +18,14 @@ export function Puzzle() {
   const puzzle = usePuzzleStore((s) => s.puzzle)
   const lastCheck = usePuzzleStore((s) => s.lastCheck)
   const lastScore = usePuzzleStore((s) => s.lastScore)
+  const perturbation = usePuzzleStore((s) => s.perturbation)
   const start = usePuzzleStore((s) => s.start)
   const place = usePuzzleStore((s) => s.place)
   const check = usePuzzleStore((s) => s.check)
   const reset = usePuzzleStore((s) => s.reset)
   const hint = usePuzzleStore((s) => s.hint)
+  const perturb = usePuzzleStore((s) => s.perturb)
+  const resetPerturbation = usePuzzleStore((s) => s.resetPerturbation)
   const recordWin = useProgressStore((s) => s.recordWin)
 
   useEffect(() => {
@@ -71,13 +75,20 @@ export function Puzzle() {
     hint()
   }
 
+  const solved = lastCheck?.solved === true
+
   return (
     <main className="puzzle-page">
       <nav className="puzzle-nav">
         <Link to="/">← Levels</Link>
       </nav>
       <div className="puzzle-grid">
-        <PathwayBoard puzzle={puzzle} lastCheck={lastCheck} />
+        <PathwayBoard
+          puzzle={puzzle}
+          lastCheck={lastCheck}
+          perturbation={solved ? perturbation : null}
+          onEdgeClick={solved ? perturb : undefined}
+        />
         <HUD
           puzzle={puzzle}
           lastCheck={lastCheck}
@@ -88,7 +99,14 @@ export function Puzzle() {
         />
         <GenePalette genes={pathway.genes} onPlace={place} />
       </div>
-      {lastCheck?.solved ? (
+      {solved ? (
+        <PerturbationPanel
+          perturbation={perturbation}
+          pathway={pathway}
+          onReset={resetPerturbation}
+        />
+      ) : null}
+      {solved ? (
         <div role="dialog" aria-modal="true" aria-label="solved" className="win-modal">
           <h2>Pathway reconstructed</h2>
           <p>You placed every missing edge. Nice biology.</p>

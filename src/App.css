@@ -72,6 +72,15 @@
   border-radius: 999px;
 }
 
+.level-stars {
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+.level-grid li:not(.cleared) .level-stars {
+  opacity: 0.45;
+}
+
 /* Puzzle page */
 .puzzle-nav {
   margin-bottom: 16px;
@@ -233,6 +242,13 @@
 .win-modal a {
   color: var(--accent);
   font-weight: 500;
+}
+.win-modal .win-score {
+  font-size: 16px;
+  margin: 12px 0 16px;
+}
+.win-modal .win-score strong {
+  color: var(--accent);
 }
 
 .error h1 {

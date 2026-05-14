@@ -13,7 +13,7 @@ interface Props {
   lastCheck: CheckResult | null
 }
 
-type EdgeState = 'kept' | 'placed' | 'correct' | 'wrong'
+type EdgeState = 'kept' | 'placed' | 'correct' | 'wrong' | 'ghost'
 
 function buildElements(puzzle: Puzzle, lastCheck: CheckResult | null): ElementDefinition[] {
   const nodes: ElementDefinition[] = puzzle.pathway.genes.map((g) => ({
@@ -47,7 +47,24 @@ function buildElements(puzzle: Puzzle, lastCheck: CheckResult | null): ElementDe
     }
   })
 
-  return [...nodes, ...keptEdges, ...placedEdges]
+  // Ghost edges: a hidden edge that has been revealed via hint but not yet
+  // matched by a placement. Render as a dashed gray slot the player can fill.
+  const placementSig = new Set(
+    puzzle.placements.map((p) => `${p.regulator}|${p.target}|${p.kind}`),
+  )
+  const ghostEdges: ElementDefinition[] = puzzle.revealedHints
+    .filter((e) => !placementSig.has(`${e.regulator}|${e.target}|${e.kind}`))
+    .map((e) => ({
+      data: {
+        id: `ghost-${e.id}`,
+        source: e.regulator,
+        target: e.target,
+        kind: e.kind,
+        state: 'ghost' satisfies EdgeState,
+      },
+    }))
+
+  return [...nodes, ...keptEdges, ...ghostEdges, ...placedEdges]
 }
 
 const stylesheet: StyleRule[] = [
@@ -107,6 +124,15 @@ const stylesheet: StyleRule[] = [
       'line-color': '#dc143c',
       'target-arrow-color': '#dc143c',
       'line-style': 'dotted',
+    },
+  },
+  {
+    selector: 'edge[state = "ghost"]',
+    style: {
+      'line-style': 'dashed',
+      'line-color': '#9a93a8',
+      'target-arrow-color': '#9a93a8',
+      opacity: 0.7,
     },
   },
 ]

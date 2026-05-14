@@ -4,10 +4,16 @@ import { loadPathwayCollection, pathwaysByDifficulty } from '../data/loader'
 import type { PathwayGraph } from '../data/types'
 import { useProgressStore } from '../store/progressStore'
 
+function starString(stars: number): string {
+  const filled = Math.max(0, Math.min(3, stars))
+  return '★'.repeat(filled) + '☆'.repeat(3 - filled)
+}
+
 export function LevelSelect() {
   const [pathways, setPathways] = useState<PathwayGraph[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const cleared = useProgressStore((s) => s.clearedPathways)
+  const bestStars = useProgressStore((s) => s.bestStars)
 
   useEffect(() => {
     let alive = true
@@ -42,20 +48,31 @@ export function LevelSelect() {
         <p>Loading…</p>
       ) : (
         <ul className="level-grid">
-          {pathways.map((p) => (
-            <li key={p.id} className={cleared.includes(p.id) ? 'cleared' : ''}>
-              <Link to={`/puzzle/${p.id}`}>
-                <span className="level-difficulty">{'★'.repeat(p.difficulty)}</span>
-                <span className="level-name">{p.name}</span>
-                <span className="level-description">{p.description}</span>
-                {cleared.includes(p.id) ? (
-                  <span className="level-cleared-badge" aria-label="cleared">
-                    cleared
+          {pathways.map((p) => {
+            const isCleared = cleared.includes(p.id)
+            const stars = bestStars[p.id] ?? 0
+            return (
+              <li key={p.id} className={isCleared ? 'cleared' : ''}>
+                <Link to={`/puzzle/${p.id}`}>
+                  <span className="level-difficulty">{'★'.repeat(p.difficulty)}</span>
+                  <span className="level-name">{p.name}</span>
+                  <span className="level-description">{p.description}</span>
+                  <span
+                    className="level-stars"
+                    data-testid={`level-stars-${p.id}`}
+                    aria-label={`${stars} of 3 stars`}
+                  >
+                    {starString(stars)}
                   </span>
-                ) : null}
-              </Link>
-            </li>
-          ))}
+                  {isCleared ? (
+                    <span className="level-cleared-badge" aria-label="cleared">
+                      cleared
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       )}
     </main>

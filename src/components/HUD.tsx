@@ -1,18 +1,27 @@
 import type { CheckResult, Puzzle } from '../engine/puzzle'
 
+export const MAX_HINTS = 3
+
 interface Props {
   puzzle: Puzzle
   lastCheck: CheckResult | null
+  lastScore: number | null
   onCheck: () => void
   onReset: () => void
+  onHint: () => void
 }
 
-export function HUD({ puzzle, lastCheck, onCheck, onReset }: Props) {
+export function HUD({ puzzle, lastCheck, lastScore, onCheck, onReset, onHint }: Props) {
   const totalHidden = puzzle.hiddenEdges.length
   const placed = puzzle.placements.length
   const correctCount = lastCheck?.correct.length ?? 0
   const wrongCount = lastCheck?.wrong.length ?? 0
   const missingCount = lastCheck?.missing.length ?? totalHidden - placed
+  const hintsUsed = puzzle.hintsUsed
+  const hintsRemaining = Math.max(0, MAX_HINTS - hintsUsed)
+  const allHidden = puzzle.revealedHints.length >= totalHidden
+  const hintDisabled = hintsRemaining === 0 || allHidden
+  const solved = lastCheck?.solved === true
   return (
     <aside className="hud" aria-label="puzzle status">
       <h2>{puzzle.pathway.name}</h2>
@@ -39,6 +48,18 @@ export function HUD({ puzzle, lastCheck, onCheck, onReset }: Props) {
           <dt>Missing</dt>
           <dd>{Math.max(0, missingCount)}</dd>
         </div>
+        <div>
+          <dt>Hints used</dt>
+          <dd>
+            {hintsUsed}/{MAX_HINTS}
+          </dd>
+        </div>
+        {solved && lastScore !== null ? (
+          <div>
+            <dt>Score</dt>
+            <dd data-testid="hud-score">{lastScore}</dd>
+          </div>
+        ) : null}
       </dl>
       <div className="hud-actions">
         <button type="button" onClick={onCheck} disabled={placed === 0}>
@@ -46,6 +67,9 @@ export function HUD({ puzzle, lastCheck, onCheck, onReset }: Props) {
         </button>
         <button type="button" onClick={onReset} disabled={placed === 0}>
           Reset
+        </button>
+        <button type="button" onClick={onHint} disabled={hintDisabled} aria-label="hint">
+          Hint ({hintsRemaining} left)
         </button>
       </div>
     </aside>

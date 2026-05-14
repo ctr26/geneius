@@ -5,6 +5,7 @@ import { HUD } from '../components/HUD'
 import { PathwayBoard } from '../components/PathwayBoard'
 import { findPathway, loadPathwayCollection } from '../data/loader'
 import type { PathwayGraph } from '../data/types'
+import { starsForScore } from '../engine/scoring'
 import { useProgressStore } from '../store/progressStore'
 import { usePuzzleStore } from '../store/puzzleStore'
 
@@ -15,11 +16,13 @@ export function Puzzle() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const puzzle = usePuzzleStore((s) => s.puzzle)
   const lastCheck = usePuzzleStore((s) => s.lastCheck)
+  const lastScore = usePuzzleStore((s) => s.lastScore)
   const start = usePuzzleStore((s) => s.start)
   const place = usePuzzleStore((s) => s.place)
   const check = usePuzzleStore((s) => s.check)
   const reset = usePuzzleStore((s) => s.reset)
-  const markCleared = useProgressStore((s) => s.markCleared)
+  const hint = usePuzzleStore((s) => s.hint)
+  const recordWin = useProgressStore((s) => s.recordWin)
 
   useEffect(() => {
     let alive = true
@@ -59,8 +62,13 @@ export function Puzzle() {
   function handleCheck() {
     const result = check()
     if (result.solved) {
-      markCleared(pathwayId)
+      const score = usePuzzleStore.getState().lastScore ?? 0
+      recordWin(pathwayId, starsForScore(score))
     }
+  }
+
+  function handleHint() {
+    hint()
   }
 
   return (
@@ -70,13 +78,27 @@ export function Puzzle() {
       </nav>
       <div className="puzzle-grid">
         <PathwayBoard puzzle={puzzle} lastCheck={lastCheck} />
-        <HUD puzzle={puzzle} lastCheck={lastCheck} onCheck={handleCheck} onReset={reset} />
+        <HUD
+          puzzle={puzzle}
+          lastCheck={lastCheck}
+          lastScore={lastScore}
+          onCheck={handleCheck}
+          onReset={reset}
+          onHint={handleHint}
+        />
         <GenePalette genes={pathway.genes} onPlace={place} />
       </div>
       {lastCheck?.solved ? (
         <div role="dialog" aria-modal="true" aria-label="solved" className="win-modal">
           <h2>Pathway reconstructed</h2>
           <p>You placed every missing edge. Nice biology.</p>
+          {lastScore !== null ? (
+            <p className="win-score" data-testid="win-score">
+              Score: <strong>{lastScore}</strong> ·{' '}
+              {'★'.repeat(starsForScore(lastScore))}
+              {'☆'.repeat(3 - starsForScore(lastScore))}
+            </p>
+          ) : null}
           <Link to="/">Pick the next puzzle →</Link>
         </div>
       ) : null}

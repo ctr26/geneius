@@ -1,24 +1,252 @@
-.app {
-  max-width: 720px;
+/* Layout primitives */
+.level-select,
+.puzzle-page {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 64px 24px;
+  padding: 32px 24px;
+}
+
+.level-select header {
   text-align: center;
+  margin-bottom: 40px;
 }
 
-.app header h1 {
-  margin: 0 0 16px;
-}
-
-.app .tagline {
+.level-select .tagline {
+  font-size: 18px;
   color: var(--text);
-  font-size: 20px;
-  margin: 0 0 48px;
 }
 
-.app .placeholder {
+.level-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.level-grid li {
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 24px;
-  background: var(--code-bg);
-  text-align: left;
+  background: var(--bg);
+  transition: box-shadow 0.2s;
+}
+.level-grid li:hover {
+  box-shadow: var(--shadow);
+}
+
+.level-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.level-difficulty {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.level-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+.level-description {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.level-cleared-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Puzzle page */
+.puzzle-nav {
+  margin-bottom: 16px;
+}
+.puzzle-nav a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+.pathway-board {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.hud {
+  grid-column: 2;
+  grid-row: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--bg);
+}
+.hud h2 {
+  margin-top: 0;
+}
+.hud-difficulty {
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin: 0;
+}
+.hud-description {
+  font-size: 14px;
+  color: var(--text);
+  margin: 12px 0;
+}
+.hud-stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+.hud-stats div {
+  display: contents;
+}
+.hud-stats dt {
+  font-size: 13px;
+  color: var(--text);
+}
+.hud-stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text-h);
+}
+.hud-actions {
+  display: flex;
+  gap: 8px;
+}
+.hud-actions button {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 14px;
+  cursor: pointer;
+}
+.hud-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gene-palette {
+  grid-column: 2;
+  grid-row: 2;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gene-palette h3 {
+  margin: 0;
+}
+.gene-palette label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--text);
+  gap: 4px;
+}
+.gene-palette select {
+  font-size: 14px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-h);
+}
+.kind-fieldset {
+  display: flex;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px;
+}
+.kind-fieldset legend {
+  font-size: 12px;
+  color: var(--text);
+  padding: 0 4px;
+}
+.kind-fieldset label {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.gene-palette button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+.gene-palette .error {
+  color: #dc143c;
+  margin: 0;
+  font-size: 13px;
+}
+
+.win-modal {
+  position: fixed;
+  inset: 50% 50% auto auto;
+  transform: translate(50%, -50%);
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  z-index: 10;
+}
+.win-modal h2 {
+  margin-top: 0;
+}
+.win-modal a {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.error h1 {
+  color: #dc143c;
+}
+
+@media (max-width: 800px) {
+  .puzzle-grid {
+    grid-template-columns: 1fr;
+  }
+  .pathway-board,
+  .hud,
+  .gene-palette {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }

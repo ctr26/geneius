@@ -1,0 +1,138 @@
+{
+  "version": "0.1.0",
+  "generatedAt": "2026-05-14T00:00:00Z",
+  "pathways": [
+    {
+      "id": "mapk-cascade",
+      "name": "MAPK / ERK signaling cascade",
+      "description": "Textbook receptor-tyrosine-kinase → small-GTPase → kinase-cascade pathway. Growth-factor binding propagates a phosphorylation chain to ERK, which enters the nucleus and drives transcription.",
+      "source": "hand-curated",
+      "difficulty": 1,
+      "genes": [
+        { "id": "EGF", "symbol": "EGF", "label": "Epidermal growth factor" },
+        { "id": "EGFR", "symbol": "EGFR", "label": "EGF receptor" },
+        { "id": "GRB2", "symbol": "GRB2", "label": "Growth-factor receptor-bound 2" },
+        { "id": "SOS1", "symbol": "SOS1", "label": "Son of Sevenless 1 (RAS GEF)" },
+        { "id": "HRAS", "symbol": "HRAS", "label": "RAS GTPase" },
+        { "id": "RAF1", "symbol": "RAF1", "label": "RAF kinase" },
+        { "id": "MAP2K1", "symbol": "MEK1", "label": "MAPK kinase 1" },
+        { "id": "MAPK1", "symbol": "ERK2", "label": "Extracellular-regulated kinase 2" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "EGF",   "target": "EGFR",  "kind": "activating", "confidence": 0.95, "evidence": ["experimental","textmining"], "weight": 1 },
+        { "id": "e2", "regulator": "EGFR",  "target": "GRB2",  "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "GRB2",  "target": "SOS1",  "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "SOS1",  "target": "HRAS",  "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "HRAS",  "target": "RAF1",  "kind": "activating", "confidence": 0.95, "evidence": ["experimental","textmining"], "weight": 1 },
+        { "id": "e6", "regulator": "RAF1",  "target": "MAP2K1","kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e7", "regulator": "MAP2K1","target": "MAPK1", "kind": "activating", "confidence": 0.96, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "p53-tumor-suppressor",
+      "name": "p53 tumor-suppressor response",
+      "description": "DNA damage activates ATM, which stabilises p53 by phosphorylation; p53 drives p21 (cell-cycle arrest) and BAX (apoptosis), while inducing its own negative regulator MDM2.",
+      "source": "hand-curated",
+      "difficulty": 2,
+      "genes": [
+        { "id": "ATM",  "symbol": "ATM",  "label": "Ataxia-telangiectasia mutated" },
+        { "id": "TP53", "symbol": "TP53", "label": "Tumor protein p53" },
+        { "id": "MDM2", "symbol": "MDM2", "label": "E3 ubiquitin ligase MDM2" },
+        { "id": "CDKN1A","symbol": "p21", "label": "Cyclin-dependent kinase inhibitor 1A" },
+        { "id": "BAX",  "symbol": "BAX",  "label": "Bcl-2-associated X protein" },
+        { "id": "CDK2", "symbol": "CDK2", "label": "Cyclin-dependent kinase 2" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "ATM",   "target": "TP53",   "kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "MDM2",  "target": "TP53",   "kind": "inhibitory", "confidence": 0.95, "evidence": ["experimental"], "weight": 1.2 },
+        { "id": "e3", "regulator": "TP53",  "target": "MDM2",   "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 0.8 },
+        { "id": "e4", "regulator": "TP53",  "target": "CDKN1A", "kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "TP53",  "target": "BAX",    "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "CDKN1A","target": "CDK2",   "kind": "inhibitory", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "apoptosis-intrinsic",
+      "name": "Intrinsic (mitochondrial) apoptosis",
+      "description": "Pro-apoptotic BAX/BAK permeabilise mitochondria, releasing cytochrome c. BCL2 inhibits BAX/BAK. Cytochrome c assembles the apoptosome with APAF1, activating caspase-9, which cleaves caspase-3 to execute the cell.",
+      "source": "hand-curated",
+      "difficulty": 3,
+      "genes": [
+        { "id": "BCL2", "symbol": "BCL2", "label": "Anti-apoptotic BCL2" },
+        { "id": "BAX",  "symbol": "BAX",  "label": "Pro-apoptotic BAX" },
+        { "id": "BAK1", "symbol": "BAK",  "label": "Pro-apoptotic BAK" },
+        { "id": "CYCS", "symbol": "CytC", "label": "Cytochrome c" },
+        { "id": "APAF1","symbol": "APAF1","label": "Apoptotic protease activating factor 1" },
+        { "id": "CASP9","symbol": "Casp9","label": "Initiator caspase 9" },
+        { "id": "CASP3","symbol": "Casp3","label": "Executioner caspase 3" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "BCL2", "target": "BAX",  "kind": "inhibitory", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "BCL2", "target": "BAK1", "kind": "inhibitory", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "BAX",  "target": "CYCS", "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "BAK1", "target": "CYCS", "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5", "regulator": "CYCS", "target": "APAF1","kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "APAF1","target": "CASP9","kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e7", "regulator": "CASP9","target": "CASP3","kind": "activating", "confidence": 0.96, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "wnt-canonical",
+      "name": "Canonical Wnt / β-catenin signaling",
+      "description": "Wnt binding to Frizzled inhibits the destruction complex (via DVL → GSK3β inhibition); β-catenin accumulates, enters the nucleus, partners with TCF/LEF, and turns on target genes including MYC and CCND1.",
+      "source": "hand-curated",
+      "difficulty": 4,
+      "genes": [
+        { "id": "WNT3A", "symbol": "Wnt3a", "label": "Wnt ligand" },
+        { "id": "FZD1",  "symbol": "Fzd1",  "label": "Frizzled-1 receptor" },
+        { "id": "DVL1",  "symbol": "Dvl1",  "label": "Dishevelled 1" },
+        { "id": "GSK3B", "symbol": "GSK3β", "label": "Glycogen synthase kinase 3β" },
+        { "id": "CTNNB1","symbol": "β-cat", "label": "β-catenin" },
+        { "id": "TCF7",  "symbol": "TCF7",  "label": "Transcription factor 7" },
+        { "id": "MYC",   "symbol": "MYC",   "label": "MYC proto-oncogene" },
+        { "id": "CCND1", "symbol": "CCND1", "label": "Cyclin D1" }
+      ],
+      "edges": [
+        { "id": "e1", "regulator": "WNT3A", "target": "FZD1",   "kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2", "regulator": "FZD1",  "target": "DVL1",   "kind": "activating", "confidence": 0.91, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3", "regulator": "DVL1",  "target": "GSK3B",  "kind": "inhibitory", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4", "regulator": "GSK3B", "target": "CTNNB1", "kind": "inhibitory", "confidence": 0.96, "evidence": ["experimental"], "weight": 1.2 },
+        { "id": "e5", "regulator": "CTNNB1","target": "TCF7",   "kind": "activating", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6", "regulator": "TCF7",  "target": "MYC",    "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e7", "regulator": "TCF7",  "target": "CCND1",  "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 }
+      ]
+    },
+    {
+      "id": "tlr4-nfkb",
+      "name": "TLR4 → NF-κB innate immune signaling",
+      "description": "Bacterial LPS engages TLR4; MyD88 / IRAK / TRAF6 / TAK1 activate the IKK complex; IKK phosphorylates IκBα, releasing NF-κB (p65/p50) to drive cytokine transcription (TNFα, IL-6).",
+      "source": "hand-curated",
+      "difficulty": 5,
+      "genes": [
+        { "id": "LPS",    "symbol": "LPS",    "label": "Bacterial lipopolysaccharide" },
+        { "id": "TLR4",   "symbol": "TLR4",   "label": "Toll-like receptor 4" },
+        { "id": "MYD88",  "symbol": "MyD88",  "label": "Myeloid differentiation 88" },
+        { "id": "IRAK4",  "symbol": "IRAK4",  "label": "IL-1R associated kinase 4" },
+        { "id": "TRAF6",  "symbol": "TRAF6",  "label": "TNF receptor-associated factor 6" },
+        { "id": "MAP3K7", "symbol": "TAK1",   "label": "TAK1 kinase" },
+        { "id": "CHUK",   "symbol": "IKK",    "label": "IκB kinase complex" },
+        { "id": "NFKBIA", "symbol": "IκBα",   "label": "NF-κB inhibitor alpha" },
+        { "id": "RELA",   "symbol": "p65",    "label": "NF-κB p65 subunit" },
+        { "id": "TNF",    "symbol": "TNFα",   "label": "Tumor necrosis factor alpha" },
+        { "id": "IL6",    "symbol": "IL-6",   "label": "Interleukin 6" }
+      ],
+      "edges": [
+        { "id": "e1",  "regulator": "LPS",    "target": "TLR4",   "kind": "activating", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e2",  "regulator": "TLR4",   "target": "MYD88",  "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e3",  "regulator": "MYD88",  "target": "IRAK4",  "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e4",  "regulator": "IRAK4",  "target": "TRAF6",  "kind": "activating", "confidence": 0.92, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e5",  "regulator": "TRAF6",  "target": "MAP3K7", "kind": "activating", "confidence": 0.91, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e6",  "regulator": "MAP3K7", "target": "CHUK",   "kind": "activating", "confidence": 0.93, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e7",  "regulator": "CHUK",   "target": "NFKBIA", "kind": "inhibitory", "confidence": 0.95, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e8",  "regulator": "NFKBIA", "target": "RELA",   "kind": "inhibitory", "confidence": 0.94, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e9",  "regulator": "RELA",   "target": "TNF",    "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 },
+        { "id": "e10", "regulator": "RELA",   "target": "IL6",    "kind": "activating", "confidence": 0.90, "evidence": ["experimental"], "weight": 1 }
+      ]
+    }
+  ]
+}

@@ -21,6 +21,10 @@ export interface Puzzle {
   hiddenEdges: Edge[]
   /** Edges placed so far by the player. */
   placements: PlacedEdge[]
+  /** Hidden edges revealed to the player via the hint mechanic. */
+  revealedHints: Edge[]
+  /** Number of hints consumed so far (mirrors `revealedHints.length`). */
+  hintsUsed: number
 }
 
 export interface GenerateOptions {
@@ -68,7 +72,15 @@ export function generatePuzzle(pathway: PathwayGraph, opts: GenerateOptions): Pu
   const hiddenEdges = ordered.slice(0, toHide)
   const hiddenIds = new Set(hiddenEdges.map((e) => e.id))
   const keptEdges = pathway.edges.filter((e) => !hiddenIds.has(e.id))
-  return { pathway, seed, keptEdges, hiddenEdges, placements: [] }
+  return {
+    pathway,
+    seed,
+    keptEdges,
+    hiddenEdges,
+    placements: [],
+    revealedHints: [],
+    hintsUsed: 0,
+  }
 }
 
 function placementId(p: EdgeCandidate, n: number): string {

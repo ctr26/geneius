@@ -21,7 +21,13 @@ const pathway: PathwayGraph = {
 
 describe('puzzleStore', () => {
   beforeEach(() => {
-    usePuzzleStore.setState({ puzzle: null, lastCheck: null, startedAt: null, lastScore: null })
+    usePuzzleStore.setState({
+      puzzle: null,
+      lastCheck: null,
+      startedAt: null,
+      lastScore: null,
+      perturbation: null,
+    })
   })
 
   afterEach(() => {
@@ -123,6 +129,43 @@ describe('puzzleStore', () => {
     const exhausted = usePuzzleStore.getState().hint()
     expect(exhausted.ok).toBe(false)
     if (!exhausted.ok) expect(exhausted.error).toMatch(/No more hints/)
+  })
+
+  it('perturb stores deltas for the given edge id', () => {
+    usePuzzleStore.getState().start(pathway)
+    // Pathway has edges e1 (A→B activating) and e2 (B→C activating). Cutting
+    // e1 perturbs B (-1.5) and C (-0.9).
+    usePuzzleStore.getState().perturb('e1')
+    const p = usePuzzleStore.getState().perturbation
+    expect(p).not.toBeNull()
+    expect(p!.sourceEdgeId).toBe('e1')
+    expect(p!.deltas.B).toBeCloseTo(-1.5, 10)
+    expect(p!.deltas.C).toBeCloseTo(-0.9, 10)
+    expect(p!.deltas.A).toBe(0)
+  })
+
+  it('perturb replaces (does not stack) the previous perturbation', () => {
+    usePuzzleStore.getState().start(pathway)
+    usePuzzleStore.getState().perturb('e1')
+    usePuzzleStore.getState().perturb('e2')
+    const p = usePuzzleStore.getState().perturbation
+    expect(p!.sourceEdgeId).toBe('e2')
+    // Cutting e2 (B→C) perturbs only C; B should be back to 0.
+    expect(p!.deltas.C).toBeCloseTo(-1.5, 10)
+    expect(p!.deltas.B).toBe(0)
+  })
+
+  it('resetPerturbation clears the slice', () => {
+    usePuzzleStore.getState().start(pathway)
+    usePuzzleStore.getState().perturb('e1')
+    expect(usePuzzleStore.getState().perturbation).not.toBeNull()
+    usePuzzleStore.getState().resetPerturbation()
+    expect(usePuzzleStore.getState().perturbation).toBeNull()
+  })
+
+  it('perturb is a no-op when no puzzle is active', () => {
+    usePuzzleStore.getState().perturb('e1')
+    expect(usePuzzleStore.getState().perturbation).toBeNull()
   })
 
   it('hint penalty reduces the final score', () => {

@@ -27,6 +27,10 @@ test.describe('phylogenius MVP', () => {
     expect(Number(scoreText)).toBeGreaterThan(0)
     // Win modal also surfaces the score.
     await expect(page.getByTestId('win-score')).toBeVisible()
+    // Perturb mode is unlocked once the puzzle is solved — the panel renders
+    // with the instructional placeholder before any edge is cut.
+    await expect(page.getByTestId('perturbation-panel')).toBeVisible()
+    await expect(page.getByText(/Click an edge on the board/i)).toBeVisible()
 
     // Returning to level select should show at least one filled star next to
     // MAPK (the d=1 tutorial only has one hidden edge, so the maximum score

@@ -1,0 +1,18 @@
+# Netlify deployment config for phylogenius.
+# Local builds default to VITE_BASE='/'; on Netlify the site is served from
+# the root of the chosen subdomain, so '/' is the right base path.
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "11"
+  VITE_BASE = "/"
+
+# SPA fallback so react-router-dom's client-side routes resolve.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

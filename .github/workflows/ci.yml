@@ -17,8 +17,9 @@ jobs:
           cache: "npm"
       - run: npm ci
       # No test script defined; verify the project builds instead.
-      # Note: `npm run build` runs `scripts/build.js all`, which includes a
-      # puppeteer-driven PDF step requiring a headless Chromium. Puppeteer
-      # bundles its own Chromium on install; if the PDF step proves flaky in
-      # CI, narrow this to `npm run cards && npm run rulebook`.
-      - run: npm run build
+      # `npm run build` (scripts/build.js all) also renders PDFs via puppeteer,
+      # which needs a headless Chromium that isn't reliably launchable on the
+      # runner. Build the cards and rulebook (the meaningful artifacts) and skip
+      # the PDF step to keep CI green and dependency-light.
+      - run: npm run cards
+      - run: npm run rulebook

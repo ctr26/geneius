@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  build:
+    name: Install + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      # No test script defined; verify the project builds instead.
+      # Note: `npm run build` runs `scripts/build.js all`, which includes a
+      # puppeteer-driven PDF step requiring a headless Chromium. Puppeteer
+      # bundles its own Chromium on install; if the PDF step proves flaky in
+      # CI, narrow this to `npm run cards && npm run rulebook`.
+      - run: npm run build

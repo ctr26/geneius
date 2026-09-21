@@ -113,14 +113,17 @@ Comprehensive design specifications for all Phylogenius card decks. This documen
 
 ### Font Stack
 
+The stack below is what `styles/variables.css` ships (`--font-title`, `--font-body`, `--font-mono`, `--font-flavour`) and what the generated cards use.
+
 | Element | Font | Weight | Size | Fallback |
 |---------|------|--------|------|----------|
-| Trait Name | Barlow Condensed | Bold | 14pt | Arial Narrow Bold |
-| Subtext | Barlow | Regular | 9pt | Arial |
-| Values | JetBrains Mono | Medium | 10pt | Consolas |
-| Category | Barlow | SemiBold | 8pt | Arial Bold |
-| Flavour | Merriweather | Italic | 8pt | Georgia Italic |
-| Card Number | Barlow Condensed | Bold | 11pt | Arial Narrow Bold |
+| Trait Name | Josefin Sans | Bold (700) | 13pt | Futura, sans-serif |
+| Subtext (gene / rsID) | IBM Plex Mono | Medium (500) | 6.5pt | Menlo, monospace |
+| Values | IBM Plex Mono | Medium (500) | 9pt | Menlo, monospace |
+| Body / labels | Josefin Sans | Regular (400) | 8pt | Futura, sans-serif |
+| Category (colour bar) | Josefin Sans | SemiBold (600) | 6.5pt | Futura, sans-serif |
+| Flavour | Crimson Pro | Italic | 7.5pt | Palatino, serif |
+| Card Number | IBM Plex Mono | Medium (500) | 6.5pt | Menlo, monospace |
 
 ### Text Colour
 
@@ -250,7 +253,7 @@ Comprehensive design specifications for all Phylogenius card decks. This documen
 - Background: Subtle fossil texture in Stone Grey (#607D8B)
 - Central element: Trilobite silhouette in Deep Blue (#1A237E)
 - Border: Double-line frame in Gold (#FFD700)
-- Typography: "PHYLOGENIUS" in Barlow Condensed Bold
+- Typography: "PHYLOGENIUS" in Josefin Sans Bold
 - Subtitle: "CAMBRIAN EDITION" in smaller caps
 
 **Colour Scheme:**
@@ -288,7 +291,7 @@ Comprehensive design specifications for all Phylogenius card decks. This documen
 - Central element: Stylized double helix in Hot Pink (#FF69B4)
 - Border: Double-line frame in Gold (#FFD700)
 - Overlay: Subtle chromosome banding pattern
-- Typography: "PHYLOGENIUS" in Barlow Condensed Bold
+- Typography: "PHYLOGENIUS" in Josefin Sans Bold
 
 **Colour Scheme:**
 - Primary: Deep Purple #8B008B
@@ -450,20 +453,25 @@ Small badge indicating geological era:
 **Specifications:**
 - Size: 12mm × 6mm
 - Background: Era-specific colour
-- Text: White, 8pt Barlow Bold
+- Text: White, 6.5pt IBM Plex Mono Medium
 - Corner radius: 2mm
 
 ### Era Colours
 
+Values match `ERA_COLORS` in `scripts/utils/color-utils.js`.
+
 | Era | Background | Hex |
 |-----|------------|-----|
-| ARC/PRO | Dark Slate | #3D5A6C |
+| PRC/ARC/PRO | Dark Slate | #3D5A6C |
 | CAM | Bright Green | #7CB342 |
 | ORD | Green-Grey | #8BC34A |
 | SIL | Mauve | #9575CD |
 | DEV | Brown | #795548 |
 | CAR | Blue-Grey | #546E7A |
 | PER | Red | #EF5350 |
+| TRI | Coral | #FF7043 |
+| JUR | Teal | #26A69A |
+| CRE | Green | #66BB6A |
 | PAL/NEO | Yellow | #FDD835 |
 | QUA | Beige | #D7CCC8 |
 

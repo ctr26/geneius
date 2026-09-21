@@ -36,6 +36,21 @@
 └───────────────────────────────┘
 ```
 
+### Card Elements
+
+| Element | Description | Game Use |
+|---------|-------------|----------|
+| Category Icon | Biological system | Suit for sets |
+| Trait Name | Common name | Identification |
+| Gene/rsID | Scientific reference | Educational |
+| Phenotype | Observable effect | Thematic |
+| Effect Values | +/- point modifiers | Scoring |
+| Global Frequency | World average % | Rarity scoring |
+| Peak Region | Highest prevalence | Geography games |
+| Heritability (h²) | Genetic vs environment | Variance mechanic |
+| Inheritance | Autosomal / X-linked / Mitochondrial | Special rules |
+| Zygosity | Dose effect | Homozygous bonuses |
+
 ---
 
 ## The Eight Categories (Suits)
@@ -79,12 +94,12 @@
 |---|-------|------|------|----------|-------------|--------|-----|
 | S01 | Red-Green Colourblind | OPN1LW | - | 8% ♂ | 🇪🇺 European | -2 Colour | 1.0 |
 | S02 | Blue-Yellow Colourblind | OPN1SW | - | 0.01% | Uniform | -3 Colour | 1.0 |
-| S03 | Tetrachromat | OPN1MW | - | 12% ♀ | 🇪🇺 European | +3 Colour | 1.0 |
+| S03 | Tetrachromat | OPN1MW | - | 12% ♀ (carriers) | 🇪🇺 European | +3 Colour | 1.0 |
 | S04 | Supertaster (PTC) | TAS2R38 | rs713598 | 25% | 🌍 W. Africa 45% | +2 Bitter | 0.85 |
 | S05 | Non-taster (PTC) | TAS2R38 | rs713598 | 30% | 🇯🇵 E. Asia 40% | -1 Bitter | 0.85 |
 | S06 | Cilantro Soap | OR6A2 | rs72921001 | 14% | 🇪🇺 European 21% | -1 Taste | 0.70 |
 | S07 | Asparagus Smell | OR2M7 | rs4481887 | 40% | 🇪🇺 European 50% | +1 Smell | 0.60 |
-| S08 | Photic Sneeze (ACHOO) | ACHOO | rs10427255 | 25% | 🇪🇺 European 35% | +1 Quirk | 0.80 |
+| S08 | Photic Sneeze (ACHOO) | ZEB2 (near) | rs10427255 | 25% | 🇪🇺 European 35% | +1 Quirk | 0.80 |
 | S09 | Pain Insensitivity | SCN9A | rs6746030 | 0.001% | Scattered | +3 Pain resist | 0.95 |
 | S10 | Enhanced Pain | SCN9A | rs6746030 | 3% | 🇪🇺 European | -2 Pain resist | 0.95 |
 | S11 | Perfect Pitch | Multiple | Polygenic | 0.01% | 🇯🇵 E. Asia 0.1% | +3 Music | 0.80 |
@@ -103,8 +118,8 @@
 | D03 | Alcohol Flush | ALDH2 | rs671 | 8% | 🇯🇵 E. Asia 45% | -2 Alcohol | 1.0 |
 | D04 | Fast Alcohol Clear | ADH1B | rs1229984 | 15% | 🇯🇵 E. Asia 70% | +1 Alcohol | 0.90 |
 | D05 | Coeliac Risk | HLA-DQ | Various | 1% | 🇪🇺 N. Europe 2% | -2 Gluten | 0.75 |
-| D06 | Bitter Coffee Love | CYP1A2 | rs762551 | 45% | 🌍 Ethiopia 78% | +2 Bitter | 0.75 |
-| D07 | Asparagus Pee | Multiple | rs4481887 | 50% | 🇪🇺 European 60% | +1 Quirk | 0.60 |
+| D06 | Sweet Tooth | TAS1R2 | rs35874116 | 30% | Uniform | +1 Sugar | 0.5 |
+| D07 | Coffee Craver | AHR | rs4410790 | 60% | Uniform | +1 Caffeine | 0.4 |
 | D08 | FUT2 Secretor | FUT2 | rs601338 | 80% | Uniform | +1 Gut | 1.0 |
 | D09 | FUT2 Non-secretor | FUT2 | rs601338 | 20% | Uniform | -1 Gut, +1 Norovirus resist | 1.0 |
 | D10 | High Flatulence | FUT2/Diet | Polygenic | 30% | Variable | +1 Quirk | 0.35 |
@@ -119,16 +134,16 @@
 |---|-------|------|------|----------|-------------|--------|-----|
 | M01 | Fast Caffeine | CYP1A2 | rs762551 | 45% | 🌍 Ethiopia 78% | +2 Energy | 0.75 |
 | M02 | Slow Caffeine | CYP1A2 | rs762551 | 55% | 🇮🇹 S. Europe 65% | -1 Sleep | 0.75 |
-| M03 | Thrifty Metabolism | FTO | rs9939609 | 45% | 🌏 Pacific 75% | +2 Fat storage | 0.65 |
+| M03 | Thrifty Metabolism | CREBRF | rs373863828 | 1% | 🌏 Pacific 25% | +2 Fat storage | 0.65 |
 | M04 | Lean Metabolism | FTO | rs9939609 | 25% | 🌍 E. Africa 35% | -1 Fat storage | 0.65 |
-| M05 | High VO2max | ACTN3 | rs1815739 | 18% | 🌍 W. Africa 25% | +3 Endurance | 0.70 |
+| M05 | High VO2max | ACTN3 | rs1815739 | 18% | 🌏 East Asia 25% | +3 Endurance | 0.70 |
 | M06 | Sprint Gene | ACTN3 | rs1815739 | 30% | 🇯🇲 Jamaica 75% | +3 Power | 0.70 |
 | M07 | Vitamin D Efficient | GC/CYP2R1 | Various | 40% | 🇪🇺 N. Europe 60% | +1 Bone | 0.80 |
 | M08 | MTHFR Variant | MTHFR | rs1801133 | 35% | 🇲🇽 Hispanic 50% | -1 Folate | 1.0 |
 | M09 | Iron Overload Risk | HFE | rs1800562 | 1% | 🇪🇺 N. Europe 5% | +1 Iron | 0.90 |
 | M10 | B12 Absorption Low | FUT2 | rs602662 | 20% | Uniform | -1 B12 | 1.0 |
 | M11 | High Cholesterol Risk | PCSK9 | Various | 2% | Uniform | -2 Heart | 0.85 |
-| M12 | Low Cholesterol | PCSK9 | rs11591147 | 3% | 🌍 African 10% | +2 Heart | 0.85 |
+| M12 | Low Cholesterol | PCSK9 | rs11591147 | 3% | 🇪🇺 European 2% | +2 Heart | 0.85 |
 | M13 | Fast Nicotine Metaboliser | CYP2A6 | Various | 30% | Variable | +1 Quit ease | 0.60 |
 | M14 | THC Sensitivity | CNR1 | rs1049353 | 25% | 🇪🇺 European 30% | +2 Cannabis effect | 0.55 |
 
@@ -159,7 +174,7 @@
 |---|-------|------|------|----------|-------------|--------|-----|
 | B01 | Morning Person | PER2 | rs2304672 | 25% | 🇪🇺 N. Europe 35% | +2 Morning | 0.50 |
 | B02 | Night Owl | CLOCK | rs1801260 | 30% | 🇮🇹 S. Europe 40% | +2 Night | 0.50 |
-| B03 | Short Sleeper | DEC2 | rs121912617 | 1% | Scattered | +3 Time | 0.85 |
+| B03 | Short Sleeper | DEC2 | rs121912617 | <0.1% | Scattered | +3 Time | 0.85 |
 | B04 | High Sleep Need | ADA | rs73598374 | 10% | Uniform | -1 Time | 0.70 |
 | B05 | Novelty Seeking | DRD4 | 7R allele | 20% | 🌎 Americas 60% | +2 Adventure | 0.60 |
 | B06 | Risk Averse | DRD4 | 4R allele | 65% | 🇯🇵 E. Asia 80% | +1 Caution | 0.60 |
@@ -175,7 +190,7 @@
 | # | Trait | Gene | rsID | Global % | Peak Region | Effect | h² |
 |---|-------|------|------|----------|-------------|--------|-----|
 | I01 | Malaria Resist (Sickle) | HBB | rs334 | 8% | 🌍 W. Africa 25% | +3 Malaria resist | 1.0 |
-| I02 | Malaria Resist (Duffy) | DARC | rs2814778 | 3% | 🌍 W. Africa 95% | +2 Malaria resist | 1.0 |
+| I02 | Malaria Resist (Duffy) | DARC | rs2814778 | 15% | 🌍 W. Africa 95% | +2 P. vivax malaria resist | 1.0 |
 | I03 | HIV Resistance | CCR5 | rs333 Δ32 | 1% | 🇪🇺 N. Europe 10% | +3 HIV resist | 1.0 |
 | I04 | Norovirus Resist | FUT2 | rs601338 | 20% | Uniform | +2 Stomach bugs | 1.0 |
 | I05 | Autoimmune Risk | HLA-B27 | - | 8% | 🇪🇺 N. Europe 12% | -2 Joints | 0.90 |
@@ -248,6 +263,8 @@
 | Playing as male | Full effect value |
 | Playing as female | Half effect (unless homozygous) |
 | Carrier (heterozygous female) | No effect, but counts for sets |
+
+Each player declares male or female at the start of a round; the X-linked cards (S01 Red-Green Colourblind, S03 Tetrachromat, B07 Warrior Gene) then score as above, which makes the choice a strategic one.
 
 ---
 
@@ -462,11 +479,24 @@ Balance 3 phenotypes simultaneously. Must not exceed 15 in any single phenotype 
 ### Americas (Indigenous)
 - Novelty seeking DRD4 (60%)
 - Dry earwax (95%)
-- Thrifty metabolism (45%)
 
 ### South Asia
 - Lactose intolerant (70%)
 - Spicy tolerance (35%)
+
+---
+
+## Component List
+
+| Component | Quantity |
+|-----------|----------|
+| Trait cards | 96 |
+| Environment cards (Natural Selection Survival) | 12 |
+| Region reference cards | 6 |
+| Scoring pad | 1 |
+| Player reference cards | 7 |
+| World map board (Ancestry Journey) | 1 |
+| Rulebook | 1 |
 
 ---
 

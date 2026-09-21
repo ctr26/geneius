@@ -44,7 +44,8 @@ export async function generateDeckIndex(cards, deckType, deckMeta) {
     const suitIcon = suitCards[0]?.colors.icon || '?'
     const links = suitCards.map(card => {
       const slug = slugify(card.trait)
-      const valueDisplay = card.mya ? `${card.mya} MYA` : card.globalPercent ? `${card.globalPercent}%` : ''
+      const valueDisplay = typeof card.mya === 'number' ? `${card.mya} MYA`
+        : typeof card.globalPercent === 'number' ? `${card.globalPercent}%` : ''
       return `<a href="${card.id}-${slug}.html" class="card-link">
         <span class="card-link__icon">${suitIcon}</span>
         <span class="card-link__name">${card.trait}</span>
@@ -188,6 +189,10 @@ export async function generateDeckIndex(cards, deckType, deckMeta) {
     footer {
       text-align: center;
       padding: 40px 0;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -195,11 +200,13 @@ export async function generateDeckIndex(cards, deckType, deckMeta) {
   <div class="container">
     <header>
       <h1>${getDeckTitle(deckType)}</h1>
-      <p class="deck-meta">${cards.length} evolutionary trait cards</p>
+      <p class="deck-meta">${cards.length} ${getCardNoun(deckType)}</p>
+      <p class="deck-meta"><a href="sheets/print-index.html" class="back-link">Print sheets</a></p>
     </header>
     ${suitSections}
     <footer>
       <a href="../index.html" class="back-link">← Back to All Decks</a>
+      <a href="sheets/print-index.html" class="back-link">Print sheets</a>
     </footer>
   </div>
 </body>
@@ -237,6 +244,10 @@ function getDeckTitle(deckType) {
     evo: 'Universal Evo Deck'
   }
   return titles[deckType] || 'Card Deck'
+}
+
+function getCardNoun(deckType) {
+  return deckType === 'human' ? 'genetic variant cards' : 'evolutionary trait cards'
 }
 
 function groupBySuit(cards) {

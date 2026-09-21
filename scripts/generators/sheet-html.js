@@ -105,6 +105,7 @@ function generatePrintIndex(sheetFiles, deckTitle, totalCards) {
 </head>
 <body>
   <h1>${deckTitle}</h1>
+  <p><a href="../index.html">← Back to card index</a></p>
   <div class="info">
     <strong>${totalCards} cards</strong> across <strong>${sheetFiles.length} sheets</strong>
     <br>Each sheet contains up to 9 cards (3×3 grid)

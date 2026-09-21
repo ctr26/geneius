@@ -1,7 +1,7 @@
 # Cambrian Prehistory Traits Deck
 
 ## Overview
-80 cards covering evolutionary innovations from the origin of life through the Permian extinction (3,500-252 MYA). Focus on the foundational traits that built animal body plans.
+80 cards covering evolutionary innovations from the origin of life to the Carboniferous (3,500-312 MYA), plus four special cards for the Cambrian explosion and the mass extinctions up to the end-Permian (252 MYA). Focus on the foundational traits that built animal body plans.
 
 ---
 
@@ -49,13 +49,15 @@
 
 | Symbol | Clade | Description | Cards |
 |--------|-------|-------------|-------|
-| 🦠 | Basal | Pre-bilaterian, single-celled origins | 8 |
-| 🪼 | Cnidaria | Jellyfish, corals, anemones | 4 |
-| 🦑 | Arthropoda | Trilobites, crustaceans, insects | 14 |
-| 🐚 | Mollusca | Snails, bivalves, cephalopods | 8 |
-| 🐛 | Worms | Annelids, priapulids, nematodes | 6 |
-| 🐟 | Chordata | Vertebrates and relatives | 18 |
+| 🦠 | Basal | Pre-bilaterian, single-celled origins | 17 |
+| 🪼 | Cnidaria | Jellyfish, corals, anemones | 5 |
+| 🦑 | Arthropoda | Trilobites, crustaceans, insects | 25 |
+| 🐚 | Mollusca | Snails, bivalves, cephalopods | 9 |
+| 🐛 | Worms | Annelids, priapulids, nematodes | 8 |
+| 🐟 | Deuterostomia | Chordates (vertebrates and relatives) and echinoderms | 33 |
 | 🌿 | Convergent | Evolved independently 3+ times | 14 |
+
+*Counts are of the 76 standard cards; a card with several clade markers is counted under each of them, so the column sums to more than 76.*
 
 ---
 
@@ -64,13 +66,13 @@
 | Code | Era | MYA Range | Cards |
 |------|-----|-----------|-------|
 | ARC | Archean | 4000-2500 | 3 |
-| PRO | Proterozoic | 2500-538 | 12 |
-| CAM | Cambrian | 538-485 | 25 |
-| ORD | Ordovician | 485-444 | 8 |
-| SIL | Silurian | 444-419 | 8 |
-| DEV | Devonian | 419-359 | 12 |
-| CAR | Carboniferous | 359-299 | 6 |
-| PER | Permian | 299-252 | 2 |
+| PRO | Proterozoic | 2500-538 | 21 |
+| CAM | Cambrian | 538-485 | 24 |
+| ORD | Ordovician | 485-444 | 6 |
+| SIL | Silurian | 444-419 | 7 |
+| DEV | Devonian | 419-359 | 11 |
+| CAR | Carboniferous | 359-299 | 4 |
+| PER | Permian | 299-252 | 0 (End-Permian Extinction special only) |
 
 ---
 
@@ -86,7 +88,7 @@
 | B04 | Colonial Organisation | 800 | PRO | 🦠 | Multicellularity | Division of labour |
 | B05 | Radial Symmetry | 600 | PRO | 🪼 | Multicellularity | Tentacles |
 | B06 | Bilateral Symmetry | 555 | PRO | 🦠 | Multicellularity | Head/tail axis |
-| B07 | Body Cavity (Coelom) | 540 | CAM | 🐛 | Bilateral | Organ space |
+| B07 | Body Cavity (Coelom) | 540 | PRO | 🐛 | Bilateral | Organ space |
 | B08 | Segmentation | 535 | CAM | 🦑🐛🌿 | Bilateral | Repeated units |
 | B09 | Cephalisation | 530 | CAM | 🦑🐟 | Bilateral | Concentrated senses |
 | B10 | Notochord | 530 | CAM | 🐟 | Bilateral | Vertebral column |
@@ -127,7 +129,7 @@
 | L05 | Jointed Limbs | 521 | CAM | 🦑 | Exoskeleton | Walking |
 | L06 | Biramous Limbs | 520 | CAM | 🦑 | Jointed limbs | Swimming + Walking |
 | L07 | Parapodia | 518 | CAM | 🐛 | Segmentation | Paddle swimming |
-| L08 | Tube Feet | 510 | CAM | 🦑 | Body cavity | Suction walking |
+| L08 | Tube Feet | 510 | CAM | 🐟 | Body cavity | Suction walking |
 | L09 | Paired Fins | 420 | SIL | 🐟 | Vertebrae | Steering |
 | L10 | Lobed Fins | 400 | DEV | 🐟 | Paired fins | Limbs |
 | L11 | Four Limbs | 375 | DEV | 🐟 | Lobed fins | Terrestrial motion |
@@ -142,8 +144,8 @@
 | F01 | Phagocytosis | 2000 | PRO | 🦠 | Cell | Engulfing prey |
 | F02 | Filter Feeding | 600 | PRO | 🦠🐚🌿 | Cilia | Particle capture |
 | F03 | Digestive Cavity | 580 | PRO | 🪼 | Multicellularity | Internal digestion |
-| F04 | Through-Gut | 540 | CAM | 🦑🐛🐟 | Body cavity | One-way processing |
-| F05 | Anus | 540 | CAM | 🦑🐛🐟 | Through-gut | Waste expulsion |
+| F04 | Through-Gut | 540 | PRO | 🦑🐛🐟 | Body cavity | One-way processing |
+| F05 | Anus | 540 | PRO | 🦑🐛🐟 | Through-gut | Waste expulsion |
 | F06 | Radula | 530 | CAM | 🐚 | Mouth | Rasping |
 | F07 | Mandibles | 521 | CAM | 🦑 | Exoskeleton | Crushing, Cutting |
 | F08 | Proboscis | 520 | CAM | 🐛🦑🌿 | Cephalisation | Piercing, Sucking |
@@ -176,7 +178,7 @@
 | P01 | Binary Fission | 3500 | ARC | 🦠 | - | Asexual reproduction |
 | P02 | Sexual Reproduction | 1200 | PRO | 🦠 | Eukaryote | Genetic diversity |
 | P03 | Gamete Dimorphism | 600 | PRO | 🦠 | Sexual | Egg/Sperm |
-| P04 | External Fertilisation | 540 | CAM | 🐟🐚🦑 | Gametes | Spawning |
+| P04 | External Fertilisation | 540 | PRO | 🐟🐚🦑 | Gametes | Spawning |
 | P05 | Larval Stage | 530 | CAM | 🐚🦑🐛🌿 | Metamorphosis | Dispersal |
 | P06 | Internal Fertilisation | 385 | DEV | 🐟🦑🌿 | Copulation | Protection |
 | P07 | Amniotic Egg | 312 | CAR | 🐟 | Internal fert | Terrestrial eggs |
@@ -334,11 +336,11 @@
 ## Balancing Notes
 
 ### MYA Distribution
-- 3500-1000 MYA: 8 cards (origin of life fundamentals)
-- 1000-538 MYA: 12 cards (multicellular innovations)
-- 538-485 MYA: 25 cards (Cambrian explosion)
-- 485-359 MYA: 23 cards (Ordovician-Devonian diversification)
-- 359-252 MYA: 8 cards (Carboniferous-Permian terrestrial)
+- 3500-1000 MYA: 10 cards (origin of life fundamentals)
+- 1000-538 MYA: 14 cards (multicellular innovations)
+- 538-485 MYA: 24 cards (Cambrian explosion)
+- 485-359 MYA: 24 cards (Ordovician-Devonian diversification)
+- 359-299 MYA: 4 cards (Carboniferous terrestrial)
 
 ### Clade Overlap
 Many cards have multiple clade markers for convergent evolution:
@@ -352,7 +354,7 @@ Every suit has cards spanning at least 500 MY to ensure runs are achievable.
 | Suit | MYA Range | Span |
 |------|-----------|------|
 | Body Plan | 3500-340 | 3160 MY |
-| Armour | 3500-400 | 3100 MY |
+| Armour/Defence | 3500-400 | 3100 MY |
 | Locomotion | 2000-340 | 1660 MY |
 | Feeding | 2000-375 | 1625 MY |
 | Respiration | 2400-375 | 2025 MY |
@@ -370,7 +372,7 @@ Cards are designed to teach major transitions:
 4. Water → Land (lungs, limbs, amniotic egg)
 
 ### Cambrian Explosion Focus
-25 cards from 538-485 MYA represent the explosion of body plans that established all modern animal phyla in approximately 20 million years.
+24 cards from 538-485 MYA represent the explosion of body plans that established all modern animal phyla in approximately 20 million years.
 
 ### Extinction Events
 The three special extinction cards represent real mass extinctions that shaped evolutionary history:

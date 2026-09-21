@@ -26,15 +26,20 @@ export function parseMarkdownTable(tableText) {
 }
 
 function parseTableRow(line) {
-  return line
-    .split('|')
-    .map(cell => cell.trim())
-    .filter((_, idx, arr) => idx > 0 && idx < arr.length - 1)
+  // Strip at most one leading and one trailing pipe, so a row written without
+  // a trailing `|` keeps its last column, then split on unescaped pipes.
+  const inner = line.trim().replace(/^\|/, '').replace(/\|$/, '')
+  return inner
+    .split(/(?<!\\)\|/)
+    .map(cell => cell.replace(/\\\|/g, '|').trim())
 }
 
 function normalizeHeader(header) {
   return header
     .toLowerCase()
+    .replace(/#/g, 'number')
+    .replace(/%/g, 'percent')
+    .replace(/²/g, '2')
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '')
 }

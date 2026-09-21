@@ -1,20 +1,27 @@
 // Generate HTML rulebook from markdown files
 
 import { marked } from 'marked'
-import { readText, writeText, ensureDir, listFiles, resolveFromRoot } from '../utils/file-utils.js'
-import { extractDeckMeta } from '../parsers/meta-parser.js'
-import { join, basename } from 'path'
+import { readText, writeText, ensureDir, resolveFromRoot } from '../utils/file-utils.js'
+import { join } from 'path'
 
 const RULEBOOK_FILES = [
   { file: 'core_rules.md', id: 'core', title: 'Core Rules' },
   { file: 'cambrian_prehistory_deck.md', id: 'cambrian', title: 'Cambrian Deck' },
   { file: 'human_genetics_deck.md', id: 'human', title: 'Human Genetics' },
   { file: 'universal_evo_deck_1.md', id: 'evo', title: 'Universal Evo' },
-  { file: 'evo_deck_game_modes.md', id: 'modes', title: 'Game Modes' },
+  { file: 'evo_deck_game_modes.md', id: 'modes', title: 'Evo Deck Modes' },
   { file: 'card_design_system.md', id: 'design', title: 'Design System' }
 ]
 
-export async function generateRulebookHtml(outputDir) {
+/** Output filenames of the rulebook sections, in reading order (used by the PDF build). */
+export const RULEBOOK_SECTIONS = RULEBOOK_FILES.map(entry => `${entry.id}.html`)
+
+/**
+ * @param {string} outputDir
+ * @param {{ cardCounts?: Record<string, number> }} [options] real card counts per
+ *   deck type (cambrian/human/evo) for the index descriptions.
+ */
+export async function generateRulebookHtml(outputDir, { cardCounts = {} } = {}) {
   await ensureDir(outputDir)
   await ensureDir(join(outputDir, 'styles'))
   
@@ -36,14 +43,12 @@ export async function generateRulebookHtml(outputDir) {
     }
 
     const content = marked.parse(markdown)
-    const meta = extractDeckMeta(markdown)
-    
+
     sections.push({
       id: entry.id,
       title: entry.title,
       href: `${entry.id}.html`,
-      content,
-      meta
+      content
     })
   }
 
@@ -58,7 +63,7 @@ export async function generateRulebookHtml(outputDir) {
   }
 
   // Generate index
-  const indexHtml = generateRulebookIndex(sections)
+  const indexHtml = generateRulebookIndex(sections, cardCounts)
   await writeText(join(outputDir, 'index.html'), indexHtml)
 
   return sections.length
@@ -106,16 +111,22 @@ function generateNav(sections, currentId) {
 
   return `<nav class="rulebook__nav">
     <ul class="nav__list">
+      <li class="nav__item">
+        <a href="index.html" class="nav__link">Rulebook Home</a>
+      </li>
       ${items}
+      <li class="nav__item nav__item--external">
+        <a href="../cards/index.html" class="nav__link">Card Decks →</a>
+      </li>
     </ul>
   </nav>`
 }
 
-function generateRulebookIndex(sections) {
+function generateRulebookIndex(sections, cardCounts) {
   const sectionCards = sections.map(s => `
     <a href="${s.href}" class="section-card">
       <h2 class="section-card__title">${s.title}</h2>
-      <p class="section-card__desc">${getDescription(s.id)}</p>
+      <p class="section-card__desc">${getDescription(s.id, cardCounts)}</p>
     </a>
   `).join('\n')
 
@@ -185,18 +196,23 @@ function generateRulebookIndex(sections) {
   
   <div class="sections-grid">
     ${sectionCards}
+    <a href="../cards/index.html" class="section-card">
+      <h2 class="section-card__title">Card Decks</h2>
+      <p class="section-card__desc">Browse every card and the print sheets</p>
+    </a>
   </div>
 </body>
 </html>`
 }
 
-function getDescription(id) {
+function getDescription(id, cardCounts = {}) {
+  const count = (type) => (cardCounts[type] ? `${cardCounts[type]} cards` : 'Cards')
   const descriptions = {
-    core: 'Shared mechanics across all decks',
-    cambrian: '80 cards spanning 3.5 billion years',
-    human: '96 cards with real population genetics',
-    evo: 'Animal kingdom evolutionary traits',
-    modes: 'Multiple game variants',
+    core: 'Shared mechanics and game modes for every deck',
+    cambrian: `${count('cambrian')} spanning 3.5 billion years`,
+    human: `${count('human')} with real population genetics`,
+    evo: `${count('evo')} of animal kingdom evolutionary traits`,
+    modes: 'Deck-specific melds, scoring and extinction events',
     design: 'Print and visual specifications'
   }
   return descriptions[id] || ''

@@ -7,16 +7,15 @@ const compiledTemplates = {}
 export async function loadTemplates() {
   if (templatesLoaded) return
 
-  const templateFiles = ['card', 'card-sheet', 'rulebook', 'nav']
-  
+  // Only card.hbs is rendered through Handlebars; the sheet, rulebook and nav
+  // markup is assembled directly by the generators.
+  const templateFiles = ['card']
+
   for (const name of templateFiles) {
     const path = resolveFromRoot('templates', `${name}.hbs`)
     const source = await readText(path)
     compiledTemplates[name] = Handlebars.compile(source)
   }
-
-  // Register nav as a partial
-  Handlebars.registerPartial('nav', compiledTemplates.nav)
 
   templatesLoaded = true
 }
@@ -33,6 +32,9 @@ export function renderTemplate(name, data) {
 Handlebars.registerHelper('eq', (a, b) => a === b)
 Handlebars.registerHelper('gt', (a, b) => a > b)
 Handlebars.registerHelper('lt', (a, b) => a < b)
+// True for any finite number, including 0, so a legitimate zero value is not
+// hidden the way `{{#if value}}` would hide it. null/undefined/NaN are false.
+Handlebars.registerHelper('isNumber', (v) => typeof v === 'number' && Number.isFinite(v))
 Handlebars.registerHelper('frequencyBar', (percent) => {
   const filled = Math.round(percent / 10)
   const empty = 10 - filled

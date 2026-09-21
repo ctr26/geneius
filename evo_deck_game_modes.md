@@ -1,27 +1,29 @@
 # Universal Evo Deck: Game Modes
 
 ## Overview
-Six distinct games playable with the single 80-card evolutionary traits deck. Each mode emphasises different card attributes.
+The 80-card Universal Evo deck plays every shared game in `core_rules.md` ("Shared Game Modes", Games 1-8). This file only holds what is specific to this deck: the melds and scoring for **Evo-Rummy** (the evo name for Trait Rummy), the deck-specific parameters for Timeline, Ancestor Auction and Cladogram Builder, and two games that only work with clade markers and MYA values: **Do I Have It?** and **Extinction Roulette**.
+
+| Evo deck game | Rules live in | Deck-specific content below |
+|---------------|---------------|-----------------------------|
+| Evo-Rummy | `core_rules.md` → Game 2: Trait Rummy | Melds, scoring |
+| Timeline | `core_rules.md` → Game 1: Timeline | Attributes used |
+| Ancestor Auction | `core_rules.md` → Game 3: Ancestor Auction | Budget, bid unit, card value, clade bonus |
+| Cladogram Builder | `core_rules.md` → Game 4: Cladogram Builder | Root card, connection rules |
+| Do I Have It? | This file (variant of Game 5: 20 Questions) | Organism list |
+| Extinction Roulette | This file (deck-only) | Extinction cards, lives |
 
 ---
 
-## Game 1: Evo-Rummy
+## Evo-Rummy (core_rules.md, Game 2: Trait Rummy)
 
 **Players:** 3-7  
 **Time:** 30-45 min  
 **Key Attributes:** MYA (runs), System suit (sets), Clade markers (bonus sets)
 
-### Setup
-- Deal 7 cards (3-4 players) or 5 cards (5-7 players)
-- Flip one card to start discard pile
-
-### Turn
-1. Draw (deck or discard)
-2. Meld (optional)
-3. Extend existing melds (optional)
-4. Discard
+Setup, turn structure and going out follow the core rules. The evo deck adds these melds and this scoring table.
 
 ### Melds
+
 | Type | Requirement | Example |
 |------|-------------|---------|
 | Evolutionary Run | 3+ same system, MYA gaps ≤100 MY | Notochord→Jaws→Bony Skeleton |
@@ -29,125 +31,99 @@ Six distinct games playable with the single 80-card evolutionary traits deck. Ea
 | Convergent Set | 3+ cards with 🌿 | Eyes + Wings + Warm-blood |
 
 ### Scoring
-- Run/Set cards: 10 pts each
-- Tight run (≤50 MY gaps): +5 per card
-- Full system in clade set: +15
-- Convergent set: 15 pts per card
-- Caught with cards: -3 (ancient), -5 (standard), -8 (recent)
+
+| Item | Points |
+|------|--------|
+| Card in a run or clade set | 10 per card |
+| Card in a convergent set | 15 per card (instead of 10) |
+| Tight run (≤50 MY gaps) | +5 per card |
+| Full system in a clade set | +15 |
+| Going out | +25 |
+| Caught with cards | -3 (ancient, >500 MYA), -5 (standard), -8 (recent, <50 MYA) per card |
 
 ### Going Out
 Empty hand with at least one meld down.
 
 ---
 
-## Game 2: Timeline
+## Timeline (core_rules.md, Game 1)
 
 **Players:** 2-8  
 **Time:** 20 min  
-**Key Attributes:** MYA only
+**Key Attributes:** MYA only (era codes are flavour)
 
-### Setup
-- Each player gets 4 cards face down (don't peek at MYA)
-- Place one card face up as timeline start
-
-### Turn
-1. Look at one of your cards
-2. Place it where you think it belongs chronologically
-3. Flip to reveal - correct placement = keep it; wrong = discard
-
-### Winning
-First to correctly place all 4 cards.
-
-### Variant: Draft Timeline
-- Players see their cards
-- Take turns placing
-- If wrong, card goes to opponent
+Played exactly as in the core rules: 4 face-down cards each, place, reveal, keep if correct.
 
 ---
 
-## Game 3: Ancestor Auction
+## Ancestor Auction (core_rules.md, Game 3)
 
 **Players:** 3-6  
 **Time:** 25 min  
 **Key Attributes:** MYA (bidding), Clade markers (reveal)
 
-### Setup
-- Each player gets 500 MY "budget"
-- Dealer holds deck
-
-### Round
-1. Dealer reads trait name only (no MYA)
-2. Players secretly bid MY amount
-3. Closest to actual MYA without going over wins the card
-4. Winner subtracts their bid from budget
-
-### Scoring
-- Card value = MYA ÷ 10
-- Most points when budgets exhausted wins
-
-### Variant: Clade Bonus
-Before bidding, dealer reveals clade marker. Players with cards from that clade get +50 MY budget that round.
+| Parameter | Evo deck value |
+|-----------|----------------|
+| Budget | 500 MY per player |
+| Bid unit | MY (bid the age you think the trait has) |
+| Winning bid | Closest to the actual MYA without going over |
+| Card value at end | MYA ÷ 10 |
+| Clade Bonus variant | Dealer reveals the clade marker before bidding; players already holding a card of that clade get +50 MY budget for the round |
 
 ---
 
-## Game 4: Cladogram Builder
+## Cladogram Builder (core_rules.md, Game 4)
 
 **Players:** 2-4  
 **Time:** 40 min  
 **Key Attributes:** MYA, Clade markers, Prerequisites, Enables
 
-### Setup
-- Lay out empty tree template
-- Deal 10 cards each
-- Place "Multicellularity" as root
+| Parameter | Evo deck value |
+|-----------|----------------|
+| Root card | S01 Multicellularity (600 MYA) |
+| Connection rule | The card's Prereq must name the parent trait (or the parent's Enables must name the card) |
+| Ordering rule | The card's MYA must be later (a smaller number) than its parent's |
+| Clade rule (optional) | The card must share at least one clade marker with its parent, unless it carries 🌿 |
 
-### Turn
-1. Play a card to the tree
-2. Must connect to a valid prerequisite
-3. MYA must be later than parent node
-4. Draw a card
-
-### Scoring
-- Correct placement: +5
-- Wrong placement: -5, card returns to hand
-- Complete branch (5+ connected cards): +20
-- First to empty hand: +30
-
-### Verification
-Use prerequisite/enables text to validate connections.
+Scoring as in the core rules: +5 correct placement, -5 invalid (card returns to hand), +20 for a branch of 5+ connected cards, +30 first to empty hand.
 
 ---
 
-## Game 5: Do I Have It?
+## Do I Have It?
 
 **Players:** 3-8  
 **Time:** 15 min  
 **Key Attributes:** Clade markers, System suits
 
+A deck-specific version of 20 Questions (core_rules.md, Game 5) where the questions are trait cards.
+
 ### Setup
-- Prepare organism cards separately:
-  - Hagfish (🐟, no jaws)
-  - Shark (🐟, jaws, no bones)
-  - Frog (🐟🦎, no amniotic egg)
-  - Turtle (🦎, shell)
-  - Pigeon (🐦)
-  - Platypus (🐁, eggs, no nipples)
-  - Human (🐁)
-  - Octopus (🦑)
+Prepare organism cards separately:
+
+| Organism | Clade | Notable |
+|----------|-------|---------|
+| Hagfish | 🐟 | No jaws |
+| Shark | 🐟 | Jaws, no bony skeleton |
+| Frog | 🐟🦎 | No amniotic egg |
+| Turtle | 🦎 | Shell |
+| Pigeon | 🐦 | Feathers, hollow bones |
+| Platypus | 🐁 | Eggs, no nipples |
+| Human | 🐁 | Language |
+| Octopus | 🦑 | Camera eye, no skeleton |
 
 ### Turn
-1. One player draws secret organism
+1. One player draws a secret organism
 2. Others take turns playing trait cards as questions
 3. Organism player answers "Yes I have it" or "No"
-4. First to guess organism wins round
+4. First to guess the organism wins the round
 
 ### Scoring
 - Correct guess: 10 pts
-- Organism player survives full round: 5 pts
+- Organism player survives the full round: 5 pts
 
 ---
 
-## Game 6: Extinction Roulette
+## Extinction Roulette
 
 **Players:** 4-7  
 **Time:** 30 min  
@@ -155,25 +131,25 @@ Use prerequisite/enables text to validate connections.
 
 ### Setup
 - Deal 5 cards each
-- Shuffle extinction event cards:
-  - End Ordovician (444 MYA)
-  - Late Devonian (372 MYA)
-  - End Permian (252 MYA)
-  - End Triassic (201 MYA)
-  - K-Pg (66 MYA)
+- Take the deck's two extinction specials out and shuffle them into the bottom half of the draw pile:
+
+| Card | Event | MYA | Effect when flipped |
+|------|-------|-----|---------------------|
+| X01 | Mass Extinction (Permian) | 252 | Every trait older than 252 MYA loses 1 life |
+| X02 | Mass Extinction (K-Pg) | 66 | Every trait older than 66 MYA loses 1 life |
 
 ### Round
-1. Flip extinction event
-2. All traits with MYA < extinction date survive
-3. Traits with MYA > extinction date lose 1 "life"
-4. Each card has 2 lives; at 0 lives, discard
+1. Play proceeds as Evo-Rummy (draw, meld, discard)
+2. When an extinction card is drawn, flip it and apply it to every player at once
+3. Traits with MYA lower than the extinction date (they evolved afterwards) are unaffected
+4. Each card has 1 life; a card in a meld has 2. At 0 lives the card is discarded
 
 ### Survival
 - Last player with cards wins
-- Tie: highest total surviving MYA
+- If the draw pile runs out first: highest total surviving MYA wins
 
 ### Strategy
-Ancient traits are safer; recent traits are powerful but vulnerable.
+Recent traits are safe (they post-date both extinctions) but score little; ancient traits score highly but are exposed to every event, so get them into melds early.
 
 ---
 
@@ -193,8 +169,8 @@ Ancient traits are safer; recent traits are powerful but vulnerable.
 ## Recommended Progression
 
 **For new players:**
-1. Timeline (simplest, learn cards)
-2. Do I Have It? (social, learn clades)
+1. Timeline (simplest, learn the cards)
+2. Do I Have It? (social, learn the clades)
 3. Evo-Rummy (full mechanics)
 
 **For experienced players:**

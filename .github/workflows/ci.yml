@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Install + build
+    name: Test + build cards, rulebook and PDFs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -16,10 +16,20 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
-      # No test script defined; verify the project builds instead.
-      # `npm run build` (scripts/build.js all) also renders PDFs via puppeteer,
-      # which needs a headless Chromium that isn't reliably launchable on the
-      # runner. Build the cards and rulebook (the meaningful artifacts) and skip
-      # the PDF step to keep CI green and dependency-light.
+      - run: npm test
       - run: npm run cards
       - run: npm run rulebook
+      # puppeteer downloads its own Chromium during `npm ci`; the launch flags in
+      # scripts/generators/pdf-gen.js make it work on the hosted runner.
+      - run: npm run pdf
+      - name: Check PDFs exist
+        run: ls -la dist/*.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phylogenius-print-kit
+          path: |
+            dist/*.pdf
+            dist/cards
+            dist/rulebook
+            dist/styles
+          retention-days: 30

@@ -64,15 +64,15 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 
 | Symbol | Clade | Description | Card Count |
 |--------|-------|-------------|------------|
-| 🦠 | Basal | Pre-bilaterian innovations | 6 |
-| 🦑 | Invertebrate | Molluscs, Arthropods, etc. | 10 |
-| 🐟 | Fish-grade | Agnathans through Osteichthyes | 14 |
-| 🦎 | Reptile-grade | Amniotes, Archosaurs | 12 |
-| 🐁 | Mammal-grade | Synapsids through Primates | 16 |
-| 🐦 | Avian | Bird-specific (some shared) | 6 |
-| 🌿 | Convergent | Evolved 3+ times independently | 12 |
+| 🦠 | Basal | Pre-bilaterian innovations | 10 |
+| 🦑 | Invertebrate | Molluscs, Arthropods, etc. | 8 |
+| 🐟 | Fish-grade | Agnathans through Osteichthyes | 23 |
+| 🦎 | Reptile-grade | Amniotes, Archosaurs | 20 |
+| 🐁 | Mammal-grade | Synapsids through Primates | 32 |
+| 🐦 | Avian | Bird-specific (some shared) | 12 |
+| 🌿 | Convergent | Evolved 3+ times independently | 19 |
 
-*Note: Cards can have multiple clade markers if trait is convergent*
+*Note: Cards can have multiple clade markers if a trait is convergent. Counts are of the 76 standard cards and a card is counted under every marker it carries, so the column sums to more than 76.*
 
 ---
 
@@ -137,7 +137,7 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 | E12 | External Ears (Pinnae) | 160 | JUR | 🐁 | Inner ear | Sound localisation |
 | E13 | Whiskers (Vibrissae) | 160 | JUR | 🐁 | Hair | Touch sensing |
 | E14 | Trichromatic Vision | 30 | PAL | 🐁 | Camera eye | Colour discrimination |
-| E15 | Fovea | 25 | NEO | 🐁🐦 | Camera eye | Sharp central vision |
+| E15 | Fovea | 25 | PAL | 🐁🐦 | Camera eye | Sharp central vision |
 | E16 | Magnetoreception | 400 | DEV | 🐟🐦🌿 | Neural tissue | Navigation |
 
 ### 🥚 Reproductive (16 cards)
@@ -156,7 +156,7 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 | R10 | Mammary Glands | 200 | TRI | 🐁 | Viviparity | Milk production |
 | R11 | Nipples | 160 | JUR | 🐁 | Mammary glands | Milk delivery |
 | R12 | True Placenta | 160 | JUR | 🐁 | Viviparity | Extended gestation |
-| R13 | Egg Tooth | 250 | PER | 🦎🐦🐁 | Amniotic egg | Hatching |
+| R13 | Egg Tooth | 250 | TRI | 🦎🐦🐁 | Amniotic egg | Hatching |
 | R14 | Nest Building | 150 | JUR | 🐦🦎🌿 | Amniotic egg | Offspring protection |
 | R15 | Menstrual Cycle | 40 | PAL | 🐁 | True placenta | Fertility cycling |
 | R16 | Menopause | 5 | NEO | 🐁 | Menstrual cycle | Post-reproductive life |
@@ -165,15 +165,15 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 
 | # | Trait | MYA | Era | Clade | Prereq | Enables |
 |---|-------|-----|-----|-------|--------|---------|
-| M01 | Aerobic Respiration | 2000 | PRC | 🦠 | - | Oxygen metabolism |
+| M01 | Aerobic Respiration | 2400 | PRC | 🦠 | - | Oxygen metabolism |
 | M02 | Digestive Tract | 550 | PRC | 🦠 | Multicellularity | Through-gut |
 | M03 | Anus | 540 | CAM | 🦠 | Digestive tract | One-way digestion |
 | M04 | Flatulence Capability | 500 | CAM | 🦑🐟 | Anus | Gas expulsion |
 | M05 | Gills | 500 | CAM | 🐟🦑 | Aerobic | Aquatic respiration |
 | M06 | Swim Bladder | 420 | SIL | 🐟 | Gills | Buoyancy |
 | M07 | Lungs | 400 | DEV | 🐟🦎 | Swim bladder | Air breathing |
-| M08 | Four-Chambered Heart | 250 | PER | 🦎🐁🐦🌿 | Heart | Efficient circulation |
-| M09 | Endothermy (Warm-blood) | 250 | PER | 🐁🐦🌿 | Four-ch. heart | Thermal regulation |
+| M08 | Four-Chambered Heart | 250 | TRI | 🦎🐁🐦🌿 | Heart | Efficient circulation |
+| M09 | Endothermy (Warm-blood) | 250 | TRI | 🐁🐦🌿 | Four-ch. heart | Thermal regulation |
 | M10 | Hair/Fur | 200 | TRI | 🐁 | Endothermy | Insulation |
 | M11 | Feathers | 160 | JUR | 🐦 | Endothermy | Insulation, Flight |
 | M12 | Sweat Glands | 160 | JUR | 🐁 | Endothermy | Evaporative cooling |
@@ -192,7 +192,7 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 | N04 | Cerebellum | 400 | DEV | 🐟 | Brain | Motor coordination |
 | N05 | Sleep | 450 | ORD | 🐟🦑🌿 | Brain | Neural maintenance |
 | N06 | REM Sleep | 300 | CAR | 🦎🐁🐦 | Sleep | Dreaming |
-| N07 | Limbic System | 250 | PER | 🦎🐁 | Brain | Emotion |
+| N07 | Limbic System | 250 | TRI | 🦎🐁 | Brain | Emotion |
 | N08 | Play Behaviour | 150 | JUR | 🐁🐦🌿 | Limbic system | Learning |
 | N09 | Neocortex | 200 | TRI | 🐁 | Brain | Higher cognition |
 | N10 | Neocortex Expansion | 60 | PAL | 🐁 | Neocortex | Complex thought |
@@ -226,10 +226,10 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 ## Balancing Notes
 
 ### MYA Distribution
-- 600-400 MYA: 20 cards (ancient foundation)
-- 400-200 MYA: 25 cards (vertebrate radiation)
-- 200-50 MYA: 20 cards (mammal/bird evolution)
-- 50-0 MYA: 11 cards (recent refinements)
+- Older than 400 MYA: 25 cards (ancient foundation, back to 2400 MYA)
+- 400-201 MYA: 22 cards (vertebrate radiation)
+- 200-51 MYA: 19 cards (mammal/bird evolution)
+- 50-0 MYA: 10 cards (recent refinements)
 
 ### Convergent Traits (🌿)
 Deliberately over-represented to enable interesting set-building:

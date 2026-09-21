@@ -48,11 +48,11 @@ function buildCard(row, suit, deckType, tableTitle) {
 }
 
 function buildTemporalCard(row, suit, deckType) {
-  const id = row['_'] || row['number'] || ''
+  const id = row['number'] || ''
   const trait = row['trait'] || ''
   if (!trait) return null
 
-  const mya = parseNumber(row['mya'])
+  const mya = parseNumber(row['mya'], trait, 'MYA')
   const era = row['era'] || ''
   const clade = row['clade'] || ''
   const prereq = row['prereq'] || ''
@@ -79,16 +79,16 @@ function buildTemporalCard(row, suit, deckType) {
 }
 
 function buildGeneticsCard(row, suit) {
-  const id = row['_'] || row['number'] || ''
+  const id = row['number'] || ''
   const trait = row['trait'] || ''
   if (!trait) return null
 
   const gene = row['gene'] || ''
   const rsid = row['rsid'] || ''
-  const globalPercent = parsePercent(row['global__'] || row['global_percent'] || '')
+  const globalPercent = parsePercent(row['global_percent'] || '')
   const peak = row['peak_region'] || ''
   const effect = row['effect'] || ''
-  const h2 = parseNumber(row['h_'] || row['h2'] || '0.5')
+  const h2 = parseNumber(row['h2'] || '0.5', trait, 'h²')
 
   const colors = getColorForSuit('human', suit)
 
@@ -110,7 +110,7 @@ function buildGeneticsCard(row, suit) {
 }
 
 function buildSpecialCard(row, deckType) {
-  const id = row['_'] || row['number'] || ''
+  const id = row['number'] || ''
   const card = row['card'] || row['trait'] || ''
   const effect = row['effect'] || ''
   
@@ -131,10 +131,19 @@ function buildSpecialCard(row, deckType) {
   }
 }
 
-function parseNumber(str) {
-  if (!str) return 0
-  const num = parseFloat(str.replace(/[^0-9.-]/g, ''))
-  return isNaN(num) ? 0 : num
+/**
+ * Parse a numeric table cell. Returns `null` (never NaN) when the cell cannot
+ * be read as a number and warns at build time naming the offending card, so a
+ * typo in the markdown is visible instead of silently becoming 0.
+ */
+function parseNumber(str, cardName = '?', field = 'value') {
+  const cleaned = String(str ?? '').replace(/[^0-9.-]/g, '')
+  const num = cleaned === '' ? NaN : parseFloat(cleaned)
+  if (Number.isNaN(num)) {
+    console.warn(`  Warning: card "${cardName}" has unparseable ${field}: ${JSON.stringify(str ?? '')}`)
+    return null
+  }
+  return num
 }
 
 function parsePercent(str) {
@@ -151,7 +160,8 @@ function generateFlavour(trait, mya) {
     'Eyes': 'The world snapped into focus',
     'Lungs': 'Taking the first breath of fresh air'
   }
-  return flavours[trait] || `Evolved ${mya} million years ago`
+  if (flavours[trait]) return flavours[trait]
+  return typeof mya === 'number' ? `Evolved ${mya} million years ago` : 'An evolutionary innovation'
 }
 
 function generateGeneticsFlavour(trait, gene) {
@@ -175,10 +185,10 @@ export function groupCardsBySuit(cards) {
 
 export function sortCardsByValue(cards) {
   return [...cards].sort((a, b) => {
-    if (a.mya !== undefined && b.mya !== undefined) {
+    if (typeof a.mya === 'number' && typeof b.mya === 'number') {
       return b.mya - a.mya // Oldest first
     }
-    if (a.globalPercent !== undefined && b.globalPercent !== undefined) {
+    if (typeof a.globalPercent === 'number' && typeof b.globalPercent === 'number') {
       return a.globalPercent - b.globalPercent // Rarest first
     }
     return 0

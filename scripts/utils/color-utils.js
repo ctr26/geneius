@@ -1,7 +1,7 @@
 // Suit colours for each deck
 export const CAMBRIAN_COLORS = {
   'Body Plan': { primary: '#1A237E', secondary: '#7986CB', icon: '🌀' },
-  'Armour': { primary: '#607D8B', secondary: '#B0BEC5', icon: '🛡' },
+  'Armour/Defence': { primary: '#607D8B', secondary: '#B0BEC5', icon: '🛡' },
   'Locomotion': { primary: '#00897B', secondary: '#4DB6AC', icon: '🌊' },
   'Feeding': { primary: '#C62828', secondary: '#EF5350', icon: '🦷' },
   'Respiration': { primary: '#03A9F4', secondary: '#81D4FA', icon: '💨' },
@@ -30,6 +30,7 @@ export const EVO_COLORS = {
 }
 
 export const ERA_COLORS = {
+  'PRC': '#3D5A6C',
   'ARC': '#3D5A6C',
   'PRO': '#3D5A6C',
   'CAM': '#7CB342',
@@ -53,7 +54,18 @@ export function getColorForSuit(deckType, suitName) {
     evo: EVO_COLORS
   }
   const colors = colorMaps[deckType] || {}
-  return colors[suitName] || { primary: '#808080', secondary: '#C0C0C0', icon: '?' }
+  const wanted = normaliseSuit(suitName)
+  // Exact match first, then a case-insensitive match, then a prefix match so
+  // that e.g. "Armour/Defence" in the deck file finds the "Armour" entry (or
+  // vice versa) without the two having to be spelled identically.
+  const key = Object.keys(colors).find(k => k === suitName)
+    || Object.keys(colors).find(k => normaliseSuit(k) === wanted)
+    || Object.keys(colors).find(k => wanted.startsWith(normaliseSuit(k)) || normaliseSuit(k).startsWith(wanted))
+  return key ? colors[key] : { primary: '#808080', secondary: '#C0C0C0', icon: '?' }
+}
+
+function normaliseSuit(name) {
+  return String(name || '').trim().toLowerCase()
 }
 
 export function getEraColor(eraCode) {

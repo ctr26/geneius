@@ -16,7 +16,7 @@ All cards across decks follow this standardized layout:
 ├─────────────────────────────────┤
 │                                 │
 │        ILLUSTRATION AREA        │
-│          (40mm × 35mm)          │
+│          (53mm × 35mm)          │
 │                                 │
 ├─────────────────────────────────┤
 │ PRIMARY VALUE       SECONDARY   │
@@ -59,7 +59,7 @@ Each themed deck contains:
 
 ### Suit Distribution
 
-Every deck has 5-7 suits (categories) with:
+Every deck has 5-8 suits (categories) with:
 - Minimum 8 cards per suit
 - Maximum 18 cards per suit
 - Each suit spans the full value range
@@ -84,13 +84,15 @@ Used by: Cambrian Deck, Universal Evo Deck
 ### Type B: Frequency (%)
 Used by: Human Genetics Deck
 
-| Range | Classification | Base Points |
-|-------|----------------|-------------|
+| Range | Classification | Rarity Points |
+|-------|----------------|---------------|
 | ≤1% | Rare | 15 pts |
 | 1-10% | Uncommon | 10 pts |
 | 10-30% | Common | 7 pts |
 | 30-60% | Frequent | 5 pts |
 | >60% | Universal | 3 pts |
+
+Rarity points are used only by the Human Genetics deck's own scoring reference (see `human_genetics_deck.md`). In the shared game modes every melded card is worth a flat 10 points regardless of deck (see Scoring Framework).
 
 ### Type C: Power Rating
 Used by: Future expansion decks
@@ -108,7 +110,7 @@ Used by: Future expansion decks
 
 ### Category Sets
 **Requirement:** 3+ cards of the same suit
-**Scoring:** Sum of base points + set bonus
+**Scoring:** 10 points per card + set bonus
 
 | Set Size | Bonus |
 |----------|-------|
@@ -152,7 +154,7 @@ Each deck includes 4-6 special cards:
 
 | Type | Effect | Quantity |
 |------|--------|----------|
-| Wild | Substitute for any card in sets/runs | 2 |
+| Wild | Substitute for any card in sets/runs | 1-2 |
 | Event | Trigger deck-specific events | 2 |
 | Modifier | Alter scoring rules temporarily | 1-2 |
 
@@ -201,8 +203,9 @@ These function identically across all decks:
 
 | Action | Points |
 |--------|--------|
-| Card in meld | Primary value ÷ 10 (MYA) or Base points (Frequency) |
-| Unmelded cards | Negative base value |
+| Card in meld | 10 pts (flat, every deck) |
+| Card in convergent meld | 15 pts |
+| Unmelded (caught) cards | -3 to -8 each, by value (see deck rules) |
 | Going out first | +25 |
 | Going out second | +10 |
 
@@ -283,8 +286,8 @@ When combining 2+ themed decks:
 - **Convergent:** 3+ with convergent marker
 
 ### Scoring Shorthand
-- Cards in melds: +value
-- Caught cards: -value
+- Cards in melds: +10 each (+15 in convergent melds)
+- Caught cards: -3 to -8 each
 - Going out: +25
 - Bonuses: See deck rules
 
@@ -316,18 +319,16 @@ When combining 2+ themed decks:
 
 ---
 
----
-
 ## Shared Game Modes (8 Cross-Deck Games)
 
-These games work with ANY Phylogenius deck.
+These games work with ANY Phylogenius deck. Deck-specific games continue the numbering: Games 9-12 are in `cambrian_prehistory_deck.md`, Games 13-18 in `human_genetics_deck.md`, and the Universal Evo deck's tables for the shared games plus its two deck-only games are in `evo_deck_game_modes.md`.
 
 ---
 
 ### Game 1: Timeline
 
 **Players:** 2-8  
-**Time:** 15-25 min  
+**Time:** 20 min  
 **Complexity:** Easy
 
 Place cards in chronological order without seeing their values.
@@ -358,7 +359,7 @@ Place cards in chronological order without seeing their values.
 **Time:** 30-45 min  
 **Complexity:** Medium
 
-Classic rummy with evolutionary sets and runs.
+Classic rummy with evolutionary sets and runs. The Universal Evo deck calls this **Evo-Rummy**; its deck-specific melds and scoring table are in `evo_deck_game_modes.md`. The Human Genetics deck's version is **Population Rummy** (`human_genetics_deck.md`).
 
 **Setup:**
 - Deal 7 cards (3-4 players) or 5 cards (5-7 players)
@@ -385,13 +386,13 @@ Classic rummy with evolutionary sets and runs.
 
 ---
 
-### Game 3: Trait Auction
+### Game 3: Ancestor Auction
 
 **Players:** 3-6  
 **Time:** 25-35 min  
 **Complexity:** Medium
 
-Bid on cards based on estimated value.
+Bid on cards based on estimated value. (Deck-specific budgets, bid units and card values: `evo_deck_game_modes.md`.)
 
 **Setup:**
 - Each player receives 500 "value points" budget
@@ -412,13 +413,13 @@ Bid on cards based on estimated value.
 
 ---
 
-### Game 4: Chain Builder
+### Game 4: Cladogram Builder
 
 **Players:** 2-4  
 **Time:** 40-50 min  
 **Complexity:** Hard
 
-Build evolutionary dependency chains using prerequisites.
+Build evolutionary dependency chains using prerequisites. (Root card per deck: `evo_deck_game_modes.md`.)
 
 **Setup:**
 - Lay out tree template on table
@@ -561,10 +562,10 @@ Pick-and-pass drafting followed by deck construction.
 
 | Game | Players | Time | Key Mechanic | Complexity |
 |------|---------|------|--------------|------------|
-| Timeline | 2-8 | 15 min | Ordering | Easy |
+| Timeline | 2-8 | 20 min | Ordering | Easy |
 | Trait Rummy | 3-7 | 35 min | Sets/Runs | Medium |
-| Trait Auction | 3-6 | 30 min | Bidding | Medium |
-| Chain Builder | 2-4 | 45 min | Prerequisites | Hard |
+| Ancestor Auction | 3-6 | 30 min | Bidding | Medium |
+| Cladogram Builder | 2-4 | 45 min | Prerequisites | Hard |
 | 20 Questions | 3-8 | 15 min | Deduction | Easy |
 | Trait War | 2-4 | 10 min | Comparison | Easy |
 | Memory Match | 2-6 | 25 min | Matching | Easy |

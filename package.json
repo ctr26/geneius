@@ -9,7 +9,9 @@
     "rulebook": "node scripts/build.js rulebook",
     "pdf": "node scripts/build.js pdf",
     "dev": "node scripts/build.js dev",
-    "clean": "rm -rf dist/"
+    "clean": "rm -rf dist/",
+    "test": "node --test test/*.test.js",
+    "all": "node scripts/build.js all"
   },
   "dependencies": {
     "handlebars": "^4.7.8",
@@ -23,4 +25,3 @@
     "node": ">=18.0.0"
   }
 }
-

@@ -18,7 +18,7 @@
   </div>
 
   <div class="card__data">
-    {{#if mya}}
+    {{#if (isNumber mya)}}
     <div class="card__row">
       <span class="card__label">MYA:</span>
       <span class="card__value">{{mya}}</span>
@@ -50,7 +50,7 @@
     </div>
     {{/if}}
 
-    {{#if h2}}
+    {{#if (isNumber h2)}}
     <div class="card__row">
       <span class="card__label">h²:</span>
       <span class="card__value">{{h2}}</span>

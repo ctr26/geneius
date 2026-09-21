@@ -2,7 +2,10 @@ node_modules/
 .DS_Store
 *.swp
 *~
+.env
 
-# Test/build output
-test-results/
+# Build output
 dist/
+
+# Don't index SpecStory auto-save files, but allow explicit context inclusion via @ references
+.specstory/**

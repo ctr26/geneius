@@ -1,74 +1,83 @@
 // Generate PDF from HTML using puppeteer
 
 import puppeteer from 'puppeteer'
-import { ensureDir, resolveFromRoot } from '../utils/file-utils.js'
+import { readdir } from 'fs/promises'
 import { join } from 'path'
+import { pathToFileURL } from 'url'
+import { ensureDir, readText, resolveFromRoot } from '../utils/file-utils.js'
+import { RULEBOOK_SECTIONS } from './rulebook-html.js'
+
+// One page margin for every PDF we produce; print.css uses the same value in
+// its `@page` rule so browser printing and puppeteer agree.
+const PAGE_MARGIN = '8mm'
+const PDF_MARGIN = { top: PAGE_MARGIN, right: PAGE_MARGIN, bottom: PAGE_MARGIN, left: PAGE_MARGIN }
+
+/**
+ * Launch headless Chromium in a way that works on laptops, in Docker/CI and as
+ * root. `PUPPETEER_EXECUTABLE_PATH` lets you point at a system Chromium instead
+ * of the one puppeteer downloads.
+ */
+export async function launchBrowser() {
+  const options = {
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'],
+  }
+  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+    options.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH
+  }
+  return puppeteer.launch(options)
+}
+
+/** Run `fn(page)` in a fresh browser page, always closing the browser. */
+async function withPage(fn) {
+  const browser = await launchBrowser()
+  try {
+    const page = await browser.newPage()
+    return await fn(page)
+  } finally {
+    await browser.close()
+  }
+}
 
 export async function generatePdf(htmlPath, outputPath, options = {}) {
-  const browser = await puppeteer.launch({ headless: true })
-  const page = await browser.newPage()
-
-  await page.goto(`file://${htmlPath}`, { waitUntil: 'networkidle0' })
-
-  const pdfOptions = {
-    path: outputPath,
-    format: 'A4',
-    printBackground: true,
-    margin: {
-      top: '15mm',
-      right: '15mm',
-      bottom: '15mm',
-      left: '15mm'
-    },
-    ...options
-  }
-
-  await page.pdf(pdfOptions)
-  await browser.close()
-
-  return outputPath
+  return withPage(async (page) => {
+    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle0' })
+    await page.pdf({
+      path: outputPath,
+      format: 'A4',
+      printBackground: true,
+      margin: PDF_MARGIN,
+      ...options
+    })
+    return outputPath
+  })
 }
 
 export async function generateRulebookPdf(rulebookDir, outputPath) {
   await ensureDir(join(outputPath, '..'))
 
-  // Generate a combined HTML for PDF
-  const indexPath = join(rulebookDir, 'index.html')
-  
-  const browser = await puppeteer.launch({ headless: true })
-  const page = await browser.newPage()
+  return withPage(async (page) => {
+    let combinedHtml = ''
 
-  // Collect all section pages
-  const sections = [
-    'core.html',
-    'cambrian.html', 
-    'human.html',
-    'evo.html',
-    'modes.html',
-    'design.html'
-  ]
-
-  let combinedHtml = ''
-  
-  for (const section of sections) {
-    const sectionPath = join(rulebookDir, section)
-    try {
-      await page.goto(`file://${sectionPath}`, { waitUntil: 'networkidle0' })
-      const content = await page.$eval('.rulebook__content', el => el.innerHTML)
-      combinedHtml += `<div class="pdf-section">${content}</div>`
-    } catch {
-      console.log(`Skipping ${section} (not found)`)
+    for (const section of RULEBOOK_SECTIONS) {
+      const sectionPath = join(rulebookDir, section)
+      try {
+        await page.goto(pathToFileURL(sectionPath).href, { waitUntil: 'networkidle0' })
+        const content = await page.$eval('.rulebook__content', el => el.innerHTML)
+        combinedHtml += `<div class="pdf-section">${content}</div>`
+      } catch {
+        console.log(`Skipping ${section} (not found)`)
+      }
     }
-  }
 
-  // Create combined page for PDF
-  await page.setContent(`
+    await page.setContent(`
     <!DOCTYPE html>
     <html>
     <head>
       <style>
+        @page { size: A4; margin: ${PAGE_MARGIN}; }
         body { font-family: Arial, sans-serif; line-height: 1.6; }
-        .pdf-section { page-break-after: always; padding: 20mm; }
+        .pdf-section { page-break-after: always; padding: 12mm; }
         h1 { color: #1A237E; border-bottom: 2px solid #1A237E; padding-bottom: 10px; }
         h2 { color: #333; margin-top: 30px; }
         table { width: 100%; border-collapse: collapse; margin: 20px 0; }
@@ -87,171 +96,83 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
     </html>
   `, { waitUntil: 'networkidle0' })
 
-  await page.pdf({
-    path: outputPath,
-    format: 'A4',
-    printBackground: true,
-    margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
-    displayHeaderFooter: true,
-    headerTemplate: '<div></div>',
-    footerTemplate: '<div style="font-size: 10px; text-align: center; width: 100%;"><span class="pageNumber"></span> / <span class="totalPages"></span></div>'
-  })
+    await page.pdf({
+      path: outputPath,
+      format: 'A4',
+      printBackground: true,
+      margin: PDF_MARGIN,
+      displayHeaderFooter: true,
+      headerTemplate: '<div></div>',
+      footerTemplate: '<div style="font-size: 10px; text-align: center; width: 100%;"><span class="pageNumber"></span> / <span class="totalPages"></span></div>'
+    })
 
-  await browser.close()
-  return outputPath
+    return outputPath
+  })
+}
+
+/** The card/sheet stylesheets, inlined so the combined PDF page needs no file links. */
+async function loadSheetStyles() {
+  const files = ['variables.css', 'card.css', 'print.css']
+  const blocks = []
+  for (const file of files) {
+    const css = await readText(resolveFromRoot('styles', file))
+    // One <style> per file keeps any leading @import (fonts) valid.
+    blocks.push(`<style data-src="${file}">\n${css}\n</style>`)
+  }
+  return blocks.join('\n')
 }
 
 export async function generateCardSheetsPdf(sheetsDir, outputPath, deckTitle) {
   await ensureDir(join(outputPath, '..'))
 
-  const browser = await puppeteer.launch({ headless: true })
-  const page = await browser.newPage()
-
-  const fs = await import('fs/promises')
-  const files = await fs.readdir(sheetsDir)
+  let files
+  try {
+    files = await readdir(sheetsDir)
+  } catch {
+    files = []
+  }
   const sheetFiles = files.filter(f => f.startsWith('sheet-') && f.endsWith('.html')).sort()
 
   if (sheetFiles.length === 0) {
-    await browser.close()
     console.log(`  No sheet files found in ${sheetsDir}`)
     return null
   }
 
-  // Build combined HTML with all sheets
-  let allSheetsHtml = ''
-  
-  for (let i = 0; i < sheetFiles.length; i++) {
-    const sheetPath = join(sheetsDir, sheetFiles[i])
-    await page.goto(`file://${sheetPath}`, { waitUntil: 'networkidle0' })
-    const sheetContent = await page.$eval('.sheet', el => el.outerHTML)
-    allSheetsHtml += sheetContent
-    if (i < sheetFiles.length - 1) {
-      allSheetsHtml += '<div style="page-break-after: always;"></div>'
-    }
-  }
+  const styles = await loadSheetStyles()
 
-  // Render combined PDF
-  await page.setContent(`
+  return withPage(async (page) => {
+    // Collect the rendered .sheet element from every sheet page.
+    let allSheetsHtml = ''
+    for (const file of sheetFiles) {
+      const sheetPath = join(sheetsDir, file)
+      await page.goto(pathToFileURL(sheetPath).href, { waitUntil: 'networkidle0' })
+      allSheetsHtml += await page.$eval('.sheet', el => el.outerHTML)
+    }
+
+    // The combined page uses the very same stylesheets as the HTML sheets;
+    // print.css's @media print rules size each .sheet to A4 minus the page
+    // margin and break the page after every sheet.
+    await page.setContent(`
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <style>
-        @page { size: A4; margin: 10mm; }
-        body { margin: 0; padding: 0; font-family: sans-serif; }
-        .sheet {
-          width: 190mm;
-          height: 277mm;
-          display: grid;
-          grid-template-columns: repeat(3, 63mm);
-          grid-template-rows: repeat(3, 88mm);
-          gap: 3mm;
-          justify-content: center;
-          align-content: center;
-        }
-        .card {
-          width: 63mm;
-          height: 88mm;
-          border: 0.5pt solid #333;
-          border-radius: 3mm;
-          background: #fefcf8;
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-          font-family: sans-serif;
-          font-size: 8pt;
-          box-sizing: border-box;
-        }
-        .card__header {
-          display: flex;
-          align-items: center;
-          gap: 3px;
-          padding: 4px 8px;
-          border-bottom: 0.5pt solid #ccc;
-          background: #f8f4ec;
-        }
-        .card__icon { font-size: 14px; }
-        .card__title {
-          font-size: 10pt;
-          font-weight: bold;
-          margin: 0;
-          flex: 1;
-          text-transform: uppercase;
-        }
-        .card__number {
-          font-size: 7pt;
-          color: #888;
-        }
-        .card__illustration {
-          flex: 1;
-          background: #f0e8d8;
-          margin: 3px 6px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border: 0.5pt solid #d4c9b8;
-        }
-        .card__illustration-icon {
-          font-size: 32px;
-          opacity: 0.3;
-        }
-        .card__data {
-          padding: 3px 6px;
-          background: #f5f0e8;
-          font-size: 7pt;
-        }
-        .card__row {
-          display: flex;
-          gap: 4px;
-          padding: 2px 0;
-          border-bottom: 0.5pt dotted #ddd;
-        }
-        .card__label { color: #666; min-width: 28px; }
-        .card__value { font-weight: 500; }
-        .card__era {
-          font-size: 6pt;
-          padding: 1px 4px;
-          border-radius: 2px;
-          color: white;
-          margin-left: auto;
-        }
-        .card__connections {
-          padding: 2px 6px;
-          font-size: 6pt;
-          display: flex;
-          gap: 4px;
-        }
-        .card__flavour {
-          font-size: 6pt;
-          font-style: italic;
-          text-align: center;
-          padding: 3px 6px;
-          color: #666;
-          margin: 0;
-        }
-        .card__footer {
-          padding: 3px;
-          text-align: center;
-          color: white;
-          font-size: 6pt;
-          font-weight: bold;
-          text-transform: uppercase;
-        }
-      </style>
+      <meta charset="UTF-8">
+      <title>${deckTitle} - Print Sheets</title>
+      ${styles}
     </head>
-    <body>
+    <body class="print-sheet">
       ${allSheetsHtml}
     </body>
     </html>
   `, { waitUntil: 'networkidle0' })
 
-  await page.pdf({
-    path: outputPath,
-    format: 'A4',
-    printBackground: true,
-    margin: { top: '8mm', right: '8mm', bottom: '8mm', left: '8mm' }
+    await page.pdf({
+      path: outputPath,
+      format: 'A4',
+      printBackground: true,
+      margin: PDF_MARGIN
+    })
+
+    return outputPath
   })
-
-  await browser.close()
-  return outputPath
 }
-

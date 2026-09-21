@@ -1,5 +1,10 @@
 import { readFile, writeFile, mkdir, readdir } from 'fs/promises'
-import { dirname, join } from 'path'
+import { dirname, join, resolve } from 'path'
+import { fileURLToPath } from 'url'
+
+// Repository root: two levels up from scripts/utils/, so every script works
+// regardless of the cwd it is launched from.
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 export async function readText(filePath) {
   return readFile(filePath, 'utf-8')
@@ -30,7 +35,6 @@ export async function writeJson(filePath, data) {
 }
 
 export function resolveFromRoot(...paths) {
-  const root = process.cwd()
-  return join(root, ...paths)
+  return join(ROOT, ...paths)
 }
 

@@ -2,13 +2,14 @@
 
 // Main build entry point for Phylogenius card generation
 
-import { readText, ensureDir, resolveFromRoot } from './utils/file-utils.js'
+import { readText, writeText, ensureDir, resolveFromRoot } from './utils/file-utils.js'
 import { extractCardsFromMarkdown } from './parsers/card-extractor.js'
 import { writeCardFiles } from './generators/card-html.js'
 import { generateAllSheets } from './generators/sheet-html.js'
 import { generateRulebookHtml } from './generators/rulebook-html.js'
 import { generateRulebookPdf, generateCardSheetsPdf } from './generators/pdf-gen.js'
 import { join } from 'path'
+import { rm } from 'fs/promises'
 
 const DECKS = {
   cambrian: {
@@ -28,23 +29,43 @@ const DECKS = {
   }
 }
 
+/** Parse every deck's markdown and return `{ [deckType]: cards[] }`. */
+async function loadDecks(deckName) {
+  const decksToProcess = deckName ? [DECKS[deckName]] : Object.values(DECKS)
+  const loaded = {}
+  for (const deck of decksToProcess) {
+    if (!deck) continue
+    const markdown = await readText(resolveFromRoot(deck.file))
+    loaded[deck.type] = extractCardsFromMarkdown(markdown, deck.type)
+  }
+  return loaded
+}
+
+/** Real card counts per deck type, `{ cambrian: 80, human: 96, evo: 80 }`. */
+async function countCards() {
+  const decks = await loadDecks()
+  return Object.fromEntries(Object.entries(decks).map(([type, cards]) => [type, cards.length]))
+}
+
+/**
+ * Build card pages and print sheets. Returns the card counts per deck type so
+ * the other builders can show real numbers instead of hard-coded ones.
+ */
 async function buildCards(deckName) {
   const distDir = resolveFromRoot('dist')
   const cardsDir = join(distDir, 'cards')
-  
+
   // Copy styles to dist
   await copyStyles(distDir)
-  
-  const decksToProcess = deckName ? [DECKS[deckName]] : Object.values(DECKS)
-  
-  for (const deck of decksToProcess) {
-    if (!deck) continue
-    
+
+  const decks = await loadDecks(deckName)
+
+  for (const deck of Object.values(DECKS)) {
+    const cards = decks[deck.type]
+    if (!cards) continue
+
     console.log(`Building cards for ${deck.title}...`)
-    
-    const markdown = await readText(resolveFromRoot(deck.file))
-    const cards = extractCardsFromMarkdown(markdown, deck.type)
-    
+
     if (cards.length === 0) {
       console.log(`  No cards found in ${deck.file}`)
       continue
@@ -52,6 +73,8 @@ async function buildCards(deckName) {
 
     const deckDir = join(cardsDir, deck.type)
     const sheetsDir = join(deckDir, 'sheets')
+    // Start from a clean deck directory so renamed/removed cards don't linger.
+    await rm(deckDir, { recursive: true, force: true })
     
     // Generate individual card pages
     const cardCount = await writeCardFiles(cards, deck.type, deckDir)
@@ -62,9 +85,16 @@ async function buildCards(deckName) {
     console.log(`  Generated ${sheetCount} print sheets`)
   }
 
-  // Generate cards index
-  await generateCardsIndex(cardsDir)
+  // The index always lists every deck, so count all of them even when only
+  // one deck was rebuilt.
+  const cardCounts = deckName ? await countCards() : Object.fromEntries(
+    Object.entries(decks).map(([type, cards]) => [type, cards.length])
+  )
+
+  await generateCardsIndex(cardsDir, cardCounts)
+  await generateRootIndex(distDir, cardCounts)
   console.log('Cards build complete!')
+  return cardCounts
 }
 
 async function copyStyles(distDir) {
@@ -75,12 +105,38 @@ async function copyStyles(distDir) {
   const styleFiles = ['variables.css', 'card.css', 'print.css', 'rulebook.css']
   for (const file of styleFiles) {
     const content = await readText(join(stylesDir, file))
-    const { writeText } = await import('./utils/file-utils.js')
     await writeText(join(destDir, file), content)
   }
 }
 
-async function generateCardsIndex(cardsDir) {
+const DECK_BLURBS = {
+  cambrian: {
+    icon: '🌊',
+    desc: 'Journey through 3.5 billion years of evolution, from the first cells to the Permian extinction.'
+  },
+  human: {
+    icon: '🧬',
+    desc: 'Explore human genetic variants with real population data from around the world.'
+  },
+  evo: {
+    icon: '🦴',
+    desc: "The animal kingdom's greatest innovations, from eyes to echolocation."
+  }
+}
+
+function formatCount(n) {
+  return typeof n === 'number' ? `${n} cards` : 'cards'
+}
+
+async function generateCardsIndex(cardsDir, cardCounts = {}) {
+  const deckCards = Object.values(DECKS).map(deck => `
+      <a href="${deck.type}/index.html" class="deck-card deck-card--${deck.type}">
+        <span class="deck-icon">${DECK_BLURBS[deck.type].icon}</span>
+        <h2 class="deck-title">${deck.title}</h2>
+        <p class="deck-count">${formatCount(cardCounts[deck.type])}</p>
+        <p class="deck-desc">${DECK_BLURBS[deck.type].desc}</p>
+      </a>`).join('\n')
+
   const indexHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -218,29 +274,11 @@ async function generateCardsIndex(cardsDir) {
     <p class="subtitle">Evolutionary Card Game System</p>
     
     <div class="deck-grid">
-      <a href="cambrian/index.html" class="deck-card deck-card--cambrian">
-        <span class="deck-icon">🌊</span>
-        <h2 class="deck-title">Cambrian Prehistory</h2>
-        <p class="deck-count">80 cards</p>
-        <p class="deck-desc">Journey through 3.5 billion years of evolution, from the first cells to the Permian extinction.</p>
-      </a>
-      
-      <a href="human/index.html" class="deck-card deck-card--human">
-        <span class="deck-icon">🧬</span>
-        <h2 class="deck-title">Human Genetics</h2>
-        <p class="deck-count">96 cards</p>
-        <p class="deck-desc">Explore human genetic variants with real population data from around the world.</p>
-      </a>
-      
-      <a href="evo/index.html" class="deck-card deck-card--evo">
-        <span class="deck-icon">🦴</span>
-        <h2 class="deck-title">Universal Evo</h2>
-        <p class="deck-count">80 cards</p>
-        <p class="deck-desc">The animal kingdom's greatest innovations, from eyes to echolocation.</p>
-      </a>
+      ${deckCards}
     </div>
     
     <footer>
+      <a href="../index.html">Home</a> • 
       <a href="../rulebook/index.html">View Rulebook</a> • 
       <a href="../phylogenius-rulebook.pdf">Download PDF</a>
     </footer>
@@ -249,16 +287,127 @@ async function generateCardsIndex(cardsDir) {
 </html>`
 
   await ensureDir(cardsDir)
-  const { writeText } = await import('./utils/file-utils.js')
   await writeText(join(cardsDir, 'index.html'), indexHtml)
 }
 
-async function buildRulebook() {
+/** dist/index.html: landing page linking the card index, rulebook and PDFs. */
+async function generateRootIndex(distDir, cardCounts = {}) {
+  const deckRows = Object.values(DECKS).map(deck => `
+        <li>
+          <a href="cards/${deck.type}/index.html">${DECK_BLURBS[deck.type].icon} ${deck.title}</a>
+          <span class="count">${formatCount(cardCounts[deck.type])}</span>
+          <a class="pdf" href="${deck.type}-cards.pdf">print PDF</a>
+        </li>`).join('\n')
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phylogenius</title>
+  <link rel="stylesheet" href="styles/variables.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: var(--font-body);
+      color: var(--color-text);
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #f5f0e8 0%, #e8e0d0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    main { max-width: 640px; width: 100%; }
+    h1 {
+      font-family: var(--font-title);
+      font-size: 3rem;
+      color: var(--cambrian-body);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 4px;
+      text-align: center;
+    }
+    .subtitle {
+      font-family: var(--font-flavour);
+      font-style: italic;
+      color: var(--color-text-secondary);
+      text-align: center;
+      margin: 0 0 40px;
+    }
+    section {
+      background: var(--color-bg);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 12px;
+      color: var(--cambrian-body);
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dotted var(--color-border);
+    }
+    li:last-child { border-bottom: none; }
+    li > a:first-child { flex: 1; }
+    a { color: var(--cambrian-body); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-text-muted); }
+    .pdf {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      background: var(--color-bg-alt);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Phylogenius</h1>
+    <p class="subtitle">Evolutionary Card Game System</p>
+
+    <section>
+      <h2>Card decks</h2>
+      <ul>
+        ${deckRows}
+      </ul>
+      <p><a href="cards/index.html">Browse all decks →</a></p>
+    </section>
+
+    <section>
+      <h2>Rulebook</h2>
+      <ul>
+        <li><a href="rulebook/index.html">Read the rulebook online</a></li>
+        <li><a href="phylogenius-rulebook.pdf">Rulebook PDF</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>`
+
+  await writeText(join(distDir, 'index.html'), html)
+}
+
+async function buildRulebook(cardCounts) {
   console.log('Building rulebook...')
   const distDir = resolveFromRoot('dist')
   const rulebookDir = join(distDir, 'rulebook')
-  
-  const pageCount = await generateRulebookHtml(rulebookDir)
+
+  const counts = cardCounts || await countCards()
+  const pageCount = await generateRulebookHtml(rulebookDir, { cardCounts: counts })
+  await generateRootIndex(distDir, counts)
   console.log(`  Generated ${pageCount} rulebook pages`)
   console.log('Rulebook build complete!')
 }
@@ -275,7 +424,7 @@ async function buildPdf() {
   console.log(`  Generated rulebook PDF`)
 
   // Generate card PDFs for each deck
-  for (const [name, deck] of Object.entries(DECKS)) {
+  for (const deck of Object.values(DECKS)) {
     const sheetsDir = join(cardsDir, deck.type, 'sheets')
     const pdfPath = join(distDir, `${deck.type}-cards.pdf`)
     const result = await generateCardSheetsPdf(sheetsDir, pdfPath, deck.title)
@@ -288,39 +437,54 @@ async function buildPdf() {
 }
 
 async function buildAll() {
-  await buildCards()
-  await buildRulebook()
+  const cardCounts = await buildCards()
+  await buildRulebook(cardCounts)
   await buildPdf()
+}
+
+/** Cards + rulebook only: fast enough to rerun on every save (no PDFs). */
+async function buildHtml() {
+  const cardCounts = await buildCards()
+  await buildRulebook(cardCounts)
 }
 
 async function watchMode() {
   const chokidar = await import('chokidar')
-  
-  console.log('Watching for changes...')
+
+  console.log('Watching for changes (cards + rulebook only, no PDFs)...')
   console.log('Press Ctrl+C to stop\n')
-  
+
   const watcher = chokidar.watch([
     resolveFromRoot('*.md'),
     resolveFromRoot('templates'),
-    resolveFromRoot('styles')
+    resolveFromRoot('styles'),
+    resolveFromRoot('scripts')
   ], {
     ignoreInitial: true
   })
 
-  watcher.on('change', async (path) => {
-    console.log(`\nFile changed: ${path}`)
-    
-    if (path.endsWith('.md')) {
-      await buildCards()
-      await buildRulebook()
-    } else if (path.includes('templates') || path.includes('styles')) {
-      await buildCards()
-      await buildRulebook()
+  let building = false
+  let pending = false
+  const rebuild = async () => {
+    if (building) { pending = true; return }
+    building = true
+    try {
+      await buildHtml()
+    } catch (err) {
+      console.error(err)
+    } finally {
+      building = false
+      if (pending) { pending = false; await rebuild() }
     }
+  }
+
+  watcher.on('all', async (event, path) => {
+    console.log(`\n${event}: ${path}`)
+    await rebuild()
   })
 
   // Initial build
-  await buildAll()
+  await buildHtml()
 }
 
 // CLI handling
@@ -329,21 +493,22 @@ const command = args[0] || 'all'
 const deckFlag = args.indexOf('--deck')
 const deckName = deckFlag >= 0 ? args[deckFlag + 1] : null
 
-switch (command) {
-  case 'cards':
-    buildCards(deckName)
-    break
-  case 'rulebook':
-    buildRulebook()
-    break
-  case 'pdf':
-    buildPdf()
-    break
-  case 'dev':
-    watchMode()
-    break
-  case 'all':
-  default:
-    buildAll()
+if (deckName && !DECKS[deckName]) {
+  console.error(`Unknown deck "${deckName}". Known decks: ${Object.keys(DECKS).join(', ')}`)
+  process.exitCode = 1
+} else {
+  const commands = {
+    cards: () => buildCards(deckName),
+    rulebook: () => buildRulebook(),
+    pdf: () => buildPdf(),
+    dev: () => watchMode(),
+    all: () => buildAll()
+  }
+  const run = commands[command] || commands.all
+
+  run().catch(err => {
+    console.error(err)
+    process.exitCode = 1
+  })
 }
 

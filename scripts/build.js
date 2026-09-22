@@ -2,14 +2,14 @@
 
 // Main build entry point for Phylogenius card generation
 
-import { readText, writeText, ensureDir, resolveFromRoot } from './utils/file-utils.js'
+import { readText, writeText, ensureDir, listFiles, resolveFromRoot } from './utils/file-utils.js'
 import { extractCardsFromMarkdown } from './parsers/card-extractor.js'
 import { writeCardFiles } from './generators/card-html.js'
 import { generateAllSheets } from './generators/sheet-html.js'
 import { generateRulebookHtml } from './generators/rulebook-html.js'
 import { generateRulebookPdf, generateCardSheetsPdf } from './generators/pdf-gen.js'
 import { join } from 'path'
-import { rm } from 'fs/promises'
+import { rm, copyFile } from 'fs/promises'
 
 const DECKS = {
   cambrian: {
@@ -102,10 +102,16 @@ async function copyStyles(distDir) {
   const destDir = join(distDir, 'styles')
   await ensureDir(destDir)
   
-  const styleFiles = ['variables.css', 'card.css', 'print.css', 'rulebook.css']
+  const styleFiles = ['fonts.css', 'variables.css', 'card.css', 'print.css', 'rulebook.css']
   for (const file of styleFiles) {
     const content = await readText(join(stylesDir, file))
     await writeText(join(destDir, file), content)
+  }
+  // Self-hosted web fonts referenced by fonts.css (binary, copied as-is).
+  const fontsDir = join(stylesDir, 'fonts')
+  await ensureDir(join(destDir, 'fonts'))
+  for (const file of await listFiles(fontsDir, '.woff2')) {
+    await copyFile(join(fontsDir, file), join(destDir, 'fonts', file))
   }
 }
 
@@ -143,7 +149,7 @@ async function generateCardsIndex(cardsDir, cardCounts = {}) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phylogenius Card Decks</title>
-  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Crimson+Pro:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/fonts.css">
   <style>
     :root {
       --cambrian: #0d3b66;

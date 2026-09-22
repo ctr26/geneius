@@ -110,13 +110,20 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
   })
 }
 
-/** The card/sheet stylesheets, inlined so the combined PDF page needs no file links. */
+/**
+ * The card/sheet stylesheets, inlined so the combined PDF page needs no file
+ * links. The page is created with `setContent` (no base URL), so relative
+ * references are rewritten: the fonts `@import` is replaced by fonts.css itself
+ * and each `url('fonts/...')` becomes an absolute file:// URL into styles/fonts.
+ */
 async function loadSheetStyles() {
+  const fontsDir = resolveFromRoot('styles', 'fonts')
+  const fontsCss = (await readText(resolveFromRoot('styles', 'fonts.css')))
+    .replace(/url\('fonts\/([^']+)'\)/g, (_, file) => `url('${pathToFileURL(join(fontsDir, file)).href}')`)
   const files = ['variables.css', 'card.css', 'print.css']
-  const blocks = []
+  const blocks = [`<style data-src="fonts.css">\n${fontsCss}\n</style>`]
   for (const file of files) {
-    const css = await readText(resolveFromRoot('styles', file))
-    // One <style> per file keeps any leading @import (fonts) valid.
+    const css = (await readText(resolveFromRoot('styles', file))).replace(/@import url\('fonts\.css'\);\s*/g, '')
     blocks.push(`<style data-src="${file}">\n${css}\n</style>`)
   }
   return blocks.join('\n')

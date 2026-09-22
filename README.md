@@ -47,7 +47,7 @@ Set `PUPPETEER_EXECUTABLE_PATH` to use a system Chromium for the PDF step.
 ```
 dist/
 ├── index.html                 landing page (links below)
-├── styles/                    copied stylesheets
+├── styles/                    copied stylesheets + fonts/ (self-hosted woff2, no network needed)
 ├── cards/
 │   ├── index.html             all decks
 │   └── <deck>/                cambrian | human | evo
@@ -101,6 +101,6 @@ scripts/
 ├── generators/                card/sheet/rulebook HTML and PDFs
 └── utils/                     colours, files, Handlebars template loading
 templates/card.hbs             the card face
-styles/                        variables, card, print (A4 sheet geometry), rulebook
+styles/                        fonts (self-hosted Josefin Sans, Crimson Pro, IBM Plex Mono), variables, card, print (A4 sheet geometry), rulebook
 test/                          node:test suite
 ```

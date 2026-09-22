@@ -47,3 +47,33 @@ for (const deck of DECKS) {
     }
   })
 }
+
+// Offline guarantee: nothing in the stylesheets or generated pages may reach the network.
+// Fonts are vendored under styles/fonts and every url() in styles/ must resolve on disk.
+import { readdir, stat } from 'fs/promises'
+
+test('stylesheets reference only self-hosted fonts and no remote URLs', async () => {
+  const stylesDir = new URL('../styles/', import.meta.url)
+  for (const file of (await readdir(stylesDir)).filter((f) => f.endsWith('.css'))) {
+    const css = await readFile(new URL(file, stylesDir), 'utf-8')
+    assert.ok(!/https?:\/\//.test(css), `${file} references a remote URL`)
+    for (const [, ref] of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
+      if (ref.startsWith('data:')) continue
+      await stat(new URL(ref, stylesDir)).catch(() => assert.fail(`${file}: url(${ref}) does not exist`))
+    }
+  }
+  const fontsCss = await readFile(new URL('fonts.css', stylesDir), 'utf-8')
+  for (const family of ['Josefin Sans', 'Crimson Pro', 'IBM Plex Mono']) {
+    assert.ok(fontsCss.includes(`font-family: '${family}'`), `fonts.css lacks ${family}`)
+  }
+})
+
+test('generated pages do not link to Google Fonts or any remote stylesheet', async () => {
+  const { generateCardHtml } = await import('../scripts/generators/card-html.js')
+  const md = await readFile(new URL('../cambrian_prehistory_deck.md', import.meta.url), 'utf-8')
+  const [card] = extractCardsFromMarkdown(md, 'cambrian')
+  const html = await generateCardHtml(card)
+  assert.ok(!/fonts\.googleapis|fonts\.gstatic|https?:\/\/[^"']+\.css/.test(html))
+  const build = await readFile(new URL('../scripts/build.js', import.meta.url), 'utf-8')
+  assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(build), 'build.js still links Google Fonts')
+})

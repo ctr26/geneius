@@ -56,6 +56,8 @@ export async function generatePdf(htmlPath, outputPath, options = {}) {
 export async function generateRulebookPdf(rulebookDir, outputPath) {
   await ensureDir(join(outputPath, '..'))
 
+  const styles = await inlineStyles(['variables.css', 'rulebook.css'])
+
   return withPage(async (page) => {
     let combinedHtml = ''
 
@@ -70,28 +72,43 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
       }
     }
 
+    // Same stylesheets (and self-hosted fonts) as the HTML rulebook, so the PDF
+    // matches what the browser shows; each section starts on a new page.
     await page.setContent(`
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
+      <meta charset="UTF-8">
+      <title>Phylogenius - Complete Rulebook</title>
+      ${styles}
       <style>
         @page { size: A4; margin: ${PAGE_MARGIN}; }
-        body { font-family: Arial, sans-serif; line-height: 1.6; }
-        .pdf-section { page-break-after: always; padding: 12mm; }
-        h1 { color: #1A237E; border-bottom: 2px solid #1A237E; padding-bottom: 10px; }
-        h2 { color: #333; margin-top: 30px; }
-        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background: #f5f5f5; }
-        code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; }
-        pre { background: #f5f5f5; padding: 15px; border-radius: 4px; overflow-x: auto; }
+        /* Print density: the screen stylesheet is generous; on paper use 10.5pt text,
+           tighter table cells and smaller heading margins. */
+        html { font-size: 10.5pt; }
+        .rulebook { background: white; min-height: 0; line-height: 1.45; }
+        .rulebook__header { margin: 70mm 0 0; border: none; background: none; page-break-after: always; }
+        .rulebook__content { max-width: none; margin: 0; padding: 0; box-shadow: none; border: none; }
+        .rulebook__content h1 { margin: 0 0 12px; padding-bottom: 6px; page-break-before: auto; }
+        .rulebook__content h2 { margin: 18px 0 8px; page-break-after: avoid; }
+        .rulebook__content h3 { margin: 12px 0 6px; page-break-after: avoid; }
+        .rulebook__content p, .rulebook__content ul, .rulebook__content ol { margin: 0 0 8px; }
+        .rulebook__content table { margin: 8px 0 12px; page-break-inside: auto; }
+        .rulebook__content tr { page-break-inside: avoid; }
+        .rulebook__content th, .rulebook__content td { padding: 3px 8px; }
+        .rulebook__content pre { page-break-inside: avoid; }
+        .pdf-section { page-break-after: always; }
+        .pdf-section:last-child { page-break-after: auto; }
       </style>
     </head>
-    <body>
-      <h1 style="text-align: center; font-size: 36pt; border: none;">Phylogenius</h1>
-      <p style="text-align: center; font-size: 14pt; color: #666;">Complete Rulebook</p>
-      <div style="page-break-after: always;"></div>
-      ${combinedHtml}
+    <body class="rulebook">
+      <header class="rulebook__header">
+        <h1 class="rulebook__title">Phylogenius</h1>
+        <p class="rulebook__description">Complete Rulebook</p>
+      </header>
+      <main class="rulebook__content">
+        ${combinedHtml}
+      </main>
     </body>
     </html>
   `, { waitUntil: 'networkidle0' })
@@ -111,16 +128,15 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
 }
 
 /**
- * The card/sheet stylesheets, inlined so the combined PDF page needs no file
- * links. The page is created with `setContent` (no base URL), so relative
+ * The given stylesheets from styles/, inlined so a combined PDF page needs no
+ * file links. The page is created with `setContent` (no base URL), so relative
  * references are rewritten: the fonts `@import` is replaced by fonts.css itself
  * and each `url('fonts/...')` becomes an absolute file:// URL into styles/fonts.
  */
-async function loadSheetStyles() {
+async function inlineStyles(files) {
   const fontsDir = resolveFromRoot('styles', 'fonts')
   const fontsCss = (await readText(resolveFromRoot('styles', 'fonts.css')))
     .replace(/url\('fonts\/([^']+)'\)/g, (_, file) => `url('${pathToFileURL(join(fontsDir, file)).href}')`)
-  const files = ['variables.css', 'card.css', 'print.css']
   const blocks = [`<style data-src="fonts.css">\n${fontsCss}\n</style>`]
   for (const file of files) {
     const css = (await readText(resolveFromRoot('styles', file))).replace(/@import url\('fonts\.css'\);\s*/g, '')
@@ -145,7 +161,7 @@ export async function generateCardSheetsPdf(sheetsDir, outputPath, deckTitle) {
     return null
   }
 
-  const styles = await loadSheetStyles()
+  const styles = await inlineStyles(['variables.css', 'card.css', 'print.css'])
 
   return withPage(async (page) => {
     // Collect the rendered .sheet element from every sheet page.

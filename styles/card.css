@@ -86,9 +86,17 @@
   font-weight: 700;
   margin: 0;
   flex: 1;
+  min-width: 0;
   line-height: 1.1;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+}
+
+/* A single word of 13+ letters (MULTICELLULARITY, CEPHALISATION) cannot wrap:
+   set at build time by the extractor so it shrinks instead of overflowing. */
+.card__title--long {
+  font-size: 10.5pt;
+  letter-spacing: -0.03em;
 }
 
 .card__number {
@@ -98,6 +106,7 @@
   background: var(--color-bg-alt);
   padding: 2px 5px;
   border-radius: 3px;
+  flex-shrink: 0;
 }
 
 /* Subtext (gene info) */
@@ -172,6 +181,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   min-width: 32px;
+  flex-shrink: 0;
 }
 
 .card__value {
@@ -210,20 +220,20 @@
   font-weight: 500;
 }
 
-/* Connections - subtle links */
+/* Connections - the Cladogram Builder link rule, so the text must never be cut off:
+   one line each, wrapping when long (the card has vertical slack for it). */
 .card__connections {
   padding: var(--space-sm) var(--space-lg);
   font-size: var(--text-small);
   display: flex;
-  gap: var(--space-md);
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
 }
 
 .card__prereq,
 .card__enables {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .card__prereq .card__label,

@@ -77,3 +77,116 @@ test('generated pages do not link to Google Fonts or any remote stylesheet', asy
   const build = await readFile(new URL('../scripts/build.js', import.meta.url), 'utf-8')
   assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(build), 'build.js still links Google Fonts')
 })
+
+// Parser robustness: plausible edits to a deck file must not silently drop or shift cards.
+import { parseTableRow, isSeparatorRow } from '../scripts/parsers/table-parser.js'
+
+function captureWarnings(fn) {
+  const warnings = []
+  const orig = console.warn
+  console.warn = (...args) => warnings.push(args.join(' '))
+  try { return { result: fn(), warnings } } finally { console.warn = orig }
+}
+
+const FIXTURE = `## 🌀 Body Plan (3 cards)
+
+| # | Trait | MYA | Era | Clade | Prereq | Enables |
+|---|-------|-----|-----|-------|--------|---------|
+| B01 | Prokaryotic Cell | 3500 | ARC | 🦠 | - | Metabolism |
+B02 | Eukaryotic Cell | 2100 | PRO | 🦠 | Prokaryote | Organelles
+| B03 | Multicellularity | 1000 | PRO | 🦠 | Eukaryote | Tissues |
+`
+
+test('rows without a leading pipe are kept; tables need a separator row', () => {
+  const tables = extractTablesFromMarkdown(FIXTURE)
+  assert.equal(tables.length, 1)
+  assert.equal(tables[0].rows.length, 3)
+  assert.deepEqual(tables[0].rows.map((r) => r.number), ['B01', 'B02', 'B03'])
+  assert.ok(isSeparatorRow('|---|:---:|--|'))
+  assert.ok(!isSeparatorRow('| B01 | Cell |'))
+  assert.deepEqual(parseTableRow('a \\| b | c'), ['a | b', 'c'])
+  // Two pipe-ish lines without a separator are prose, not a table.
+  assert.equal(extractTablesFromMarkdown('| not | a table |\n| just | text |\n').length, 0)
+})
+
+test('a row with the wrong number of cells warns and names the row', () => {
+  const broken = FIXTURE.replace('| B03 | Multicellularity | 1000 | PRO | 🦠 | Eukaryote | Tissues |', '| B03 | Multi | cellularity | 1000 | PRO | 🦠 | Eukaryote | Tissues |')
+  const { result, warnings } = captureWarnings(() => extractTablesFromMarkdown(broken))
+  assert.equal(result[0].rows.length, 3)
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /row 3 has 8 cells, expected 7/)
+})
+
+test('a blank line inside a table warns about the orphaned rows', () => {
+  const split = FIXTURE.replace('| B03', '\n| B03')
+  const { result, warnings } = captureWarnings(() => extractTablesFromMarkdown(split))
+  assert.equal(result[0].rows.length, 2)
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /outside any table/)
+})
+
+test('header variants "Card #" and "Trait Name" still yield numbered cards', () => {
+  const variant = FIXTURE.replace('| # | Trait |', '| Card # | Trait Name |')
+  const cards = extractCardsFromMarkdown(variant, 'cambrian')
+  assert.deepEqual(cards.map((c) => c.id), ['B01', 'B02', 'B03'])
+  assert.equal(cards[1].trait, 'Eukaryotic Cell')
+})
+
+test('unknown era codes, unknown suits and duplicate numbers warn at build time', () => {
+  const bad = FIXTURE.replace('B02 | Eukaryotic Cell | 2100 | PRO |', 'B01 | Eukaryotic Cell | 2100 | XXX |').replace('Body Plan', 'Mystery Suit')
+  const { result, warnings } = captureWarnings(() => extractCardsFromMarkdown(bad, 'cambrian'))
+  assert.equal(result.length, 3)
+  assert.ok(warnings.some((w) => /unknown era code "XXX"/.test(w)), warnings.join('\n'))
+  assert.ok(warnings.some((w) => /unknown suit "Mystery Suit"/.test(w)), warnings.join('\n'))
+  assert.ok(warnings.some((w) => /duplicate card number B01/.test(w)), warnings.join('\n'))
+})
+
+test('genetics cards keep the printed frequency text; special cards have no duplicated flavour', async () => {
+  const md = await readFile(new URL('../human_genetics_deck.md', import.meta.url), 'utf-8')
+  const cards = extractCardsFromMarkdown(md, 'human')
+  const male = cards.find((c) => /♂/.test(c.globalPercentText))
+  assert.ok(male, 'expected a sex-qualified frequency in the deck')
+  assert.equal(typeof male.globalPercent, 'number')
+  const html = await generateCardHtml(male)
+  assert.ok(html.includes(male.globalPercentText), 'card prints the qualified frequency')
+  const special = cards.find((c) => c.type === 'special')
+  assert.ok(special)
+  assert.equal(special.flavour, '')
+  const shtml = await generateCardHtml(special)
+  assert.ok(!shtml.includes('card__flavour'))
+  assert.ok(shtml.includes(special.effect))
+})
+
+test('footer and era badge text colours contrast with their backgrounds', async () => {
+  const { contrastText } = await import('../scripts/utils/color-utils.js')
+  assert.equal(contrastText('#F5F5DC'), '#1a1a1a') // bone (Evo Structural)
+  assert.equal(contrastText('#FFD700'), '#1a1a1a') // gold (Special)
+  assert.equal(contrastText('#1A237E'), '#ffffff') // indigo (Body Plan)
+  const md = await readFile(new URL('../universal_evo_deck_1.md', import.meta.url), 'utf-8')
+  const structural = extractCardsFromMarkdown(md, 'evo').find((c) => c.suit === 'Structural')
+  const html = await generateCardHtml(structural)
+  assert.ok(/card__footer" style="background: #F5F5DC; color: #1a1a1a"/.test(html), html.match(/card__footer[^>]*/)[0])
+})
+
+// Content contract: every temporal card's MYA falls inside the era it is labelled with.
+for (const deck of [{ file: 'cambrian_prehistory_deck.md', type: 'cambrian' }, { file: 'universal_evo_deck_1.md', type: 'evo' }]) {
+  test(`${deck.file}: every card's MYA is inside its era code range`, async () => {
+    const md = await readFile(new URL(`../${deck.file}`, import.meta.url), 'utf-8')
+    const eraTable = extractTablesFromMarkdown(md).find((t) => t.rows[0]?.code && t.rows[0]?.mya_range)
+    assert.ok(eraTable, 'era code table present')
+    const ranges = {}
+    for (const r of eraTable.rows) {
+      const m = r.mya_range.match(/^(>?)([\d.]+)(?:-([\d.]+))?$/)
+      assert.ok(m, `unreadable range ${r.mya_range}`)
+      ranges[r.code] = m[1] ? [Infinity, parseFloat(m[2])] : [parseFloat(m[2]), parseFloat(m[3] ?? m[2])]
+    }
+    const offenders = []
+    for (const c of extractCardsFromMarkdown(md, deck.type)) {
+      if (c.type !== 'temporal' || typeof c.mya !== 'number') continue
+      const [hi, lo] = ranges[c.era] ?? []
+      if (hi === undefined) { offenders.push(`${c.id} ${c.trait}: era ${c.era} not in table`); continue }
+      if (c.mya > hi || c.mya < lo) offenders.push(`${c.id} ${c.trait}: ${c.mya} MYA is not ${c.era} (${lo}-${hi})`)
+    }
+    assert.deepEqual(offenders, [])
+  })
+}

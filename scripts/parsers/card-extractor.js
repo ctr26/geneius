@@ -1,23 +1,39 @@
 // Extract card objects from parsed tables
 
 import { extractTablesFromMarkdown, findCardTables } from './table-parser.js'
-import { getColorForSuit, getEraColor } from '../utils/color-utils.js'
+import { getColorForSuit, getEraColor, contrastText } from '../utils/color-utils.js'
 
 export function extractCardsFromMarkdown(markdown, deckType) {
   const tables = extractTablesFromMarkdown(markdown)
   const cardTables = findCardTables(tables)
   
   const cards = []
+  const seen = new Map()
   for (const table of cardTables) {
     const suit = extractSuitFromTitle(table.title)
     for (const row of table.rows) {
       const card = buildCard(row, suit, deckType, table.title)
-      if (card) cards.push(card)
+      if (!card) continue
+      // Titles: a slash gets a break opportunity ("Torpor/<wbr>Hibernation"); a single
+      // run of 13+ letters cannot wrap at all and is set smaller (.card__title--long).
+      card.titleHtml = escapeHtml(card.trait).replace(/\//g, '/<wbr>')
+      card.longTitle = /[^\s/]{13,}/.test(card.trait)
+      if (!card.id) console.warn(`  Warning: card "${card.trait}" (${suit}) has no card number`)
+      else if (seen.has(card.id)) console.warn(`  Warning: duplicate card number ${card.id}: "${seen.get(card.id)}" and "${card.trait}"`)
+      seen.set(card.id, card.trait)
+      cards.push(card)
     }
   }
   
   return cards
 }
+
+const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// Column aliases: the markdown contract uses `#` and `Trait`, but tolerate the obvious variants.
+const cell = (row, ...keys) => { for (const k of keys) if (row[k] !== undefined && row[k] !== '') return row[k]; return '' }
+const cardId = (row) => cell(row, 'number', 'card_number', 'id', 'no')
+const cardTrait = (row) => cell(row, 'trait', 'trait_name', 'name', 'card')
 
 function extractSuitFromTitle(title) {
   // Title format: "🌀 Body Plan (16 cards)" or "Body Plan"
@@ -48,8 +64,8 @@ function buildCard(row, suit, deckType, tableTitle) {
 }
 
 function buildTemporalCard(row, suit, deckType) {
-  const id = row['number'] || ''
-  const trait = row['trait'] || ''
+  const id = cardId(row)
+  const trait = cardTrait(row)
   if (!trait) return null
 
   const mya = parseNumber(row['mya'], trait, 'MYA')
@@ -73,19 +89,24 @@ function buildTemporalCard(row, suit, deckType) {
     clade,
     prereq,
     enables,
+    hasConnections: !!(prereq || enables),
+    eraText: contrastText(eraColor),
     colors,
     flavour: generateFlavour(trait, mya)
   }
 }
 
 function buildGeneticsCard(row, suit) {
-  const id = row['number'] || ''
-  const trait = row['trait'] || ''
+  const id = cardId(row)
+  const trait = cardTrait(row)
   if (!trait) return null
 
   const gene = row['gene'] || ''
   const rsid = row['rsid'] || ''
-  const globalPercent = parsePercent(row['global_percent'] || '')
+  // The number drives the bar and sorting; the raw cell (e.g. "8% ♂", "<0.1%",
+  // "12% ♀ (carriers)") is what the card prints, since the X-linked rules rely on it.
+  const globalPercentText = String(row['global_percent'] || '').trim()
+  const globalPercent = parsePercent(globalPercentText)
   const peak = row['peak_region'] || ''
   const effect = row['effect'] || ''
   const h2 = parseNumber(row['h2'] || '0.5', trait, 'h²')
@@ -101,6 +122,7 @@ function buildGeneticsCard(row, suit) {
     gene,
     rsid,
     globalPercent,
+    globalPercentText,
     peak,
     effect,
     h2,
@@ -110,8 +132,8 @@ function buildGeneticsCard(row, suit) {
 }
 
 function buildSpecialCard(row, deckType) {
-  const id = row['number'] || ''
-  const card = row['card'] || row['trait'] || ''
+  const id = cardId(row)
+  const card = cell(row, 'card', 'trait', 'trait_name', 'name')
   const effect = row['effect'] || ''
   
   if (!card) return null
@@ -127,7 +149,7 @@ function buildSpecialCard(row, deckType) {
     effect,
     colors,
     isWild: effect.toLowerCase().includes('wild'),
-    flavour: effect
+    flavour: '' // the effect row already says it; no quoted repeat
   }
 }
 

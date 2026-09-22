@@ -100,6 +100,7 @@ async function buildCards(deckName) {
 async function copyStyles(distDir) {
   const stylesDir = resolveFromRoot('styles')
   const destDir = join(distDir, 'styles')
+  await rm(destDir, { recursive: true, force: true })
   await ensureDir(destDir)
   
   const styleFiles = ['fonts.css', 'variables.css', 'card.css', 'print.css', 'rulebook.css']
@@ -410,6 +411,8 @@ async function buildRulebook(cardCounts) {
   console.log('Building rulebook...')
   const distDir = resolveFromRoot('dist')
   const rulebookDir = join(distDir, 'rulebook')
+  await rm(rulebookDir, { recursive: true, force: true })
+  await copyStyles(distDir) // the rulebook pages link ../styles (fonts included)
 
   const counts = cardCounts || await countCards()
   const pageCount = await generateRulebookHtml(rulebookDir, { cardCounts: counts })
@@ -423,6 +426,9 @@ async function buildPdf() {
   const distDir = resolveFromRoot('dist')
   const rulebookDir = join(distDir, 'rulebook')
   const cardsDir = join(distDir, 'cards')
+  for (const f of ['phylogenius-rulebook.pdf', ...Object.values(DECKS).map(d => `${d.type}-cards.pdf`)]) {
+    await rm(join(distDir, f), { force: true })
+  }
   
   // Generate rulebook PDF
   const rulebookPath = join(distDir, 'phylogenius-rulebook.pdf')
@@ -510,11 +516,15 @@ if (deckName && !DECKS[deckName]) {
     dev: () => watchMode(),
     all: () => buildAll()
   }
-  const run = commands[command] || commands.all
-
-  run().catch(err => {
-    console.error(err)
+  const run = commands[command]
+  if (!run) {
+    console.error(`Unknown command "${command}". Commands: ${Object.keys(commands).join(', ')}`)
     process.exitCode = 1
-  })
+  } else {
+    run().catch(err => {
+      console.error(err)
+      process.exitCode = 1
+    })
+  }
 }
 

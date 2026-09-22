@@ -152,8 +152,8 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 | R06 | Orgasm | 385 | DEV | 🐟🦎🐁 | Copulatory organs | Reward mechanism |
 | R07 | Amniotic Egg | 312 | CAR | 🦎 | Internal fert. | Terrestrial eggs |
 | R08 | Viviparity (Live Birth) | 280 | PER | 🦎🐁🌿 | Internal fert. | Internal development |
-| R09 | Yolk Sac Placenta | 200 | TRI | 🦎🐁 | Viviparity | Nutrient transfer |
-| R10 | Mammary Glands | 200 | TRI | 🐁 | Viviparity | Milk production |
+| R09 | Yolk Sac Placenta | 205 | TRI | 🦎🐁 | Viviparity | Nutrient transfer |
+| R10 | Mammary Glands | 205 | TRI | 🐁 | Viviparity | Milk production |
 | R11 | Nipples | 160 | JUR | 🐁 | Mammary glands | Milk delivery |
 | R12 | True Placenta | 160 | JUR | 🐁 | Viviparity | Extended gestation |
 | R13 | Egg Tooth | 250 | TRI | 🦎🐦🐁 | Amniotic egg | Hatching |
@@ -167,14 +167,14 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 |---|-------|-----|-----|-------|--------|---------|
 | M01 | Aerobic Respiration | 2400 | PRC | 🦠 | - | Oxygen metabolism |
 | M02 | Digestive Tract | 550 | PRC | 🦠 | Multicellularity | Through-gut |
-| M03 | Anus | 540 | CAM | 🦠 | Digestive tract | One-way digestion |
+| M03 | Anus | 540 | PRC | 🦠 | Digestive tract | One-way digestion |
 | M04 | Flatulence Capability | 500 | CAM | 🦑🐟 | Anus | Gas expulsion |
 | M05 | Gills | 500 | CAM | 🐟🦑 | Aerobic | Aquatic respiration |
 | M06 | Swim Bladder | 420 | SIL | 🐟 | Gills | Buoyancy |
 | M07 | Lungs | 400 | DEV | 🐟🦎 | Swim bladder | Air breathing |
 | M08 | Four-Chambered Heart | 250 | TRI | 🦎🐁🐦🌿 | Heart | Efficient circulation |
 | M09 | Endothermy (Warm-blood) | 250 | TRI | 🐁🐦🌿 | Four-ch. heart | Thermal regulation |
-| M10 | Hair/Fur | 200 | TRI | 🐁 | Endothermy | Insulation |
+| M10 | Hair/Fur | 205 | TRI | 🐁 | Endothermy | Insulation |
 | M11 | Feathers | 160 | JUR | 🐦 | Endothermy | Insulation, Flight |
 | M12 | Sweat Glands | 160 | JUR | 🐁 | Endothermy | Evaporative cooling |
 | M13 | Brown Fat | 150 | JUR | 🐁 | Endothermy | Non-shivering heat |
@@ -194,7 +194,7 @@ A single 80-card deck of animal kingdom evolutionary traits designed to support 
 | N06 | REM Sleep | 300 | CAR | 🦎🐁🐦 | Sleep | Dreaming |
 | N07 | Limbic System | 250 | TRI | 🦎🐁 | Brain | Emotion |
 | N08 | Play Behaviour | 150 | JUR | 🐁🐦🌿 | Limbic system | Learning |
-| N09 | Neocortex | 200 | TRI | 🐁 | Brain | Higher cognition |
+| N09 | Neocortex | 205 | TRI | 🐁 | Brain | Higher cognition |
 | N10 | Neocortex Expansion | 60 | PAL | 🐁 | Neocortex | Complex thought |
 | N11 | Vocal Learning | 30 | PAL | 🐁🐦🌿 | Brain | Song, Speech |
 | N12 | Language | 0.3 | QUA | 🐁 | Vocal learning | Symbolic communication |

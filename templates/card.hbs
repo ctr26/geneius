@@ -1,7 +1,7 @@
 <article class="card card--{{deckType}} card--{{type}}" data-suit="{{suit}}" data-id="{{id}}">
   <header class="card__header">
     <span class="card__icon" style="color: {{colors.primary}}">{{colors.icon}}</span>
-    <h2 class="card__title">{{trait}}</h2>
+    <h2 class="card__title{{#if longTitle}} card__title--long{{/if}}">{{#if titleHtml}}{{{titleHtml}}}{{else}}{{trait}}{{/if}}</h2>
     <span class="card__number">{{id}}</span>
   </header>
 
@@ -23,15 +23,15 @@
       <span class="card__label">MYA:</span>
       <span class="card__value">{{mya}}</span>
       {{#if era}}
-      <span class="card__era" style="background: {{eraColor}}">{{era}}</span>
+      <span class="card__era" style="background: {{eraColor}}; color: {{eraText}}">{{era}}</span>
       {{/if}}
     </div>
     {{/if}}
 
-    {{#if globalPercent}}
+    {{#if globalPercentText}}
     <div class="card__row">
       <span class="card__label">Freq:</span>
-      <span class="card__value">{{globalPercent}}%</span>
+      <span class="card__value">{{globalPercentText}}</span>
       <span class="card__bar">{{frequencyBar globalPercent}}</span>
     </div>
     {{/if}}
@@ -66,11 +66,13 @@
     {{/if}}
   </div>
 
-  {{#if prereq}}
+  {{#if hasConnections}}
   <div class="card__connections">
+    {{#if prereq}}
     <div class="card__prereq">
       <span class="card__label">Prereq:</span> {{prereq}}
     </div>
+    {{/if}}
     {{#if enables}}
     <div class="card__enables">
       <span class="card__label">Enables:</span> {{enables}}
@@ -79,11 +81,13 @@
   </div>
   {{/if}}
 
+  {{#if flavour}}
   <blockquote class="card__flavour">
     "{{flavour}}"
   </blockquote>
+  {{/if}}
 
-  <footer class="card__footer" style="background: {{colors.primary}}">
+  <footer class="card__footer" style="background: {{colors.primary}}; color: {{colors.text}}">
     <span class="card__suit-name">{{suit}}</span>
   </footer>
 </article>

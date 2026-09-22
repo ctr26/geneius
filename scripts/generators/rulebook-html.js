@@ -26,7 +26,6 @@ export async function generateRulebookHtml(outputDir, { cardCounts = {} } = {}) 
   await ensureDir(join(outputDir, 'styles'))
   
   // Copy styles
-  await copyStyles(outputDir)
 
   const sections = []
   
@@ -78,8 +77,8 @@ function generateRulebookPage(section, allSections, prevSection, nextSection) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${section.title} - Phylogenius Rulebook</title>
-  <link rel="stylesheet" href="styles/variables.css">
-  <link rel="stylesheet" href="styles/rulebook.css">
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/rulebook.css">
 </head>
 <body class="rulebook">
   <header class="rulebook__header">
@@ -136,8 +135,8 @@ function generateRulebookIndex(sections, cardCounts) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phylogenius Rulebook</title>
-  <link rel="stylesheet" href="styles/variables.css">
-  <link rel="stylesheet" href="styles/rulebook.css">
+  <link rel="stylesheet" href="../styles/variables.css">
+  <link rel="stylesheet" href="../styles/rulebook.css">
   <style>
     .index-header {
       text-align: center;
@@ -218,15 +217,4 @@ function getDescription(id, cardCounts = {}) {
   return descriptions[id] || ''
 }
 
-async function copyStyles(outputDir) {
-  const stylesDir = resolveFromRoot('styles')
-  const destDir = join(outputDir, 'styles')
-  await ensureDir(destDir)
-
-  const files = ['variables.css', 'rulebook.css']
-  for (const file of files) {
-    const content = await readText(join(stylesDir, file))
-    await writeText(join(destDir, file), content)
-  }
-}
 

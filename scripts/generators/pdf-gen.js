@@ -39,9 +39,13 @@ async function withPage(fn) {
   }
 }
 
+/** Wait for web fonts before printing: file:// fonts are not network activity. */
+const fontsReady = (page) => page.evaluate(() => document.fonts.ready.then(() => true))
+
 export async function generatePdf(htmlPath, outputPath, options = {}) {
   return withPage(async (page) => {
-    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle0' })
+    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' })
+    await fontsReady(page)
     await page.pdf({
       path: outputPath,
       format: 'A4',
@@ -60,17 +64,20 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
 
   return withPage(async (page) => {
     let combinedHtml = ''
+    let found = 0
 
     for (const section of RULEBOOK_SECTIONS) {
       const sectionPath = join(rulebookDir, section)
       try {
-        await page.goto(pathToFileURL(sectionPath).href, { waitUntil: 'networkidle0' })
+        await page.goto(pathToFileURL(sectionPath).href, { waitUntil: 'load' })
         const content = await page.$eval('.rulebook__content', el => el.innerHTML)
         combinedHtml += `<div class="pdf-section">${content}</div>`
+        found++
       } catch {
-        console.log(`Skipping ${section} (not found)`)
+        console.log(`  Skipping ${section} (not found)`)
       }
     }
+    if (found === 0) throw new Error(`No rulebook pages in ${rulebookDir}: run \`npm run rulebook\` before \`npm run pdf\``)
 
     // Same stylesheets (and self-hosted fonts) as the HTML rulebook, so the PDF
     // matches what the browser shows; each section starts on a new page.
@@ -95,7 +102,8 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
         .rulebook__content p, .rulebook__content ul, .rulebook__content ol { margin: 0 0 8px; }
         .rulebook__content table { margin: 8px 0 12px; page-break-inside: auto; }
         .rulebook__content tr { page-break-inside: avoid; }
-        .rulebook__content th, .rulebook__content td { padding: 3px 8px; }
+        .rulebook__content th, .rulebook__content td { padding: 3px 6px; overflow-wrap: anywhere; }
+        .rulebook__content table { font-size: 9pt; width: 100%; }
         .rulebook__content pre { page-break-inside: avoid; }
         .pdf-section { page-break-after: always; }
         .pdf-section:last-child { page-break-after: auto; }
@@ -111,7 +119,8 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
       </main>
     </body>
     </html>
-  `, { waitUntil: 'networkidle0' })
+  `, { waitUntil: 'load' })
+    await fontsReady(page)
 
     await page.pdf({
       path: outputPath,
@@ -168,7 +177,7 @@ export async function generateCardSheetsPdf(sheetsDir, outputPath, deckTitle) {
     let allSheetsHtml = ''
     for (const file of sheetFiles) {
       const sheetPath = join(sheetsDir, file)
-      await page.goto(pathToFileURL(sheetPath).href, { waitUntil: 'networkidle0' })
+      await page.goto(pathToFileURL(sheetPath).href, { waitUntil: 'load' })
       allSheetsHtml += await page.$eval('.sheet', el => el.outerHTML)
     }
 
@@ -187,7 +196,8 @@ export async function generateCardSheetsPdf(sheetsDir, outputPath, deckTitle) {
       ${allSheetsHtml}
     </body>
     </html>
-  `, { waitUntil: 'networkidle0' })
+  `, { waitUntil: 'load' })
+    await fontsReady(page)
 
     await page.pdf({
       path: outputPath,

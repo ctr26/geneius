@@ -18,7 +18,7 @@ and `card_design_system.md` (print/visual specs).
 
 ## Build
 
-Requires Node 22 (ESM). `npm install` also downloads the Chromium that puppeteer
+Requires Node 20 or newer (ESM; CI runs 20). `npm install` also downloads the Chromium that puppeteer
 uses for PDFs.
 
 ```

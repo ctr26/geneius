@@ -61,7 +61,20 @@ export function getColorForSuit(deckType, suitName) {
   const key = Object.keys(colors).find(k => k === suitName)
     || Object.keys(colors).find(k => normaliseSuit(k) === wanted)
     || Object.keys(colors).find(k => wanted.startsWith(normaliseSuit(k)) || normaliseSuit(k).startsWith(wanted))
-  return key ? colors[key] : { primary: '#808080', secondary: '#C0C0C0', icon: '?' }
+  const found = key ? colors[key] : null
+  if (!found) console.warn(`  Warning: unknown suit "${suitName}" for deck "${deckType}" (grey fallback)`)
+  const chosen = found ?? { primary: '#808080', secondary: '#C0C0C0', icon: '?' }
+  return { ...chosen, text: contrastText(chosen.primary), known: !!found }
+}
+
+/** Black or white text for a hex background, by relative luminance (WCAG). */
+export function contrastText(hex) {
+  const c = String(hex || '').replace('#', '')
+  if (c.length !== 6) return '#ffffff'
+  const lin = (v) => { const x = parseInt(v, 16) / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }
+  const l = 0.2126 * lin(c.slice(0, 2)) + 0.7152 * lin(c.slice(2, 4)) + 0.0722 * lin(c.slice(4, 6))
+  // Contrast vs white = 1.05 / (l + 0.05); prefer dark text when white would be under 3:1.
+  return 1.05 / (l + 0.05) < 3 ? '#1a1a1a' : '#ffffff'
 }
 
 function normaliseSuit(name) {
@@ -69,6 +82,7 @@ function normaliseSuit(name) {
 }
 
 export function getEraColor(eraCode) {
+  if (eraCode && !ERA_COLORS[eraCode]) console.warn(`  Warning: unknown era code "${eraCode}" (grey fallback)`)
   return ERA_COLORS[eraCode] || '#808080'
 }
 

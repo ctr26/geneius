@@ -100,7 +100,8 @@ export async function generateRulebookPdf(rulebookDir, outputPath) {
         .rulebook__content h2 { margin: 18px 0 8px; page-break-after: avoid; }
         .rulebook__content h3 { margin: 12px 0 6px; page-break-after: avoid; }
         .rulebook__content p, .rulebook__content ul, .rulebook__content ol { margin: 0 0 8px; }
-        .rulebook__content table { margin: 8px 0 12px; page-break-inside: auto; }
+        .rulebook__content .table-scroll { margin: 8px 0 12px; }
+        .rulebook__content table { page-break-inside: auto; }
         .rulebook__content tr { page-break-inside: avoid; }
         .rulebook__content th, .rulebook__content td { padding: 3px 6px; overflow-wrap: anywhere; }
         .rulebook__content table { font-size: 9pt; width: 100%; }

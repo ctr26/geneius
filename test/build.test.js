@@ -190,3 +190,58 @@ for (const deck of [{ file: 'cambrian_prehistory_deck.md', type: 'cambrian' }, {
     assert.deepEqual(offenders, [])
   })
 }
+
+// Browser-QA regressions: placeholders, emoji presentation, rulebook tables, sheet navigation.
+test('genetics cards print no "| -" rsID and no "Encoded by Unknown/Multiple" flavour', async () => {
+  const md = await readFile(new URL('../human_genetics_deck.md', import.meta.url), 'utf-8')
+  const cards = extractCardsFromMarkdown(md, 'human')
+  const hla = cards.find((c) => c.gene === 'HLA-B27')
+  assert.ok(hla, 'expected the HLA-B27 card (rsID "-")')
+  assert.equal(hla.rsid, '')
+  for (const card of cards) {
+    const html = await generateCardHtml(card)
+    assert.ok(!/Gene:[^<]*\|\s*-\s*</.test(html), `${card.trait} prints "| -"`)
+    assert.ok(!/Encoded by (Unknown|Multiple)/.test(html), `${card.trait} prints "Encoded by ${card.gene}"`)
+  }
+  assert.ok(cards.some((c) => /^Encoded by \w/.test(c.flavour)), 'real genes keep their flavour line')
+})
+
+test('text-presentation suit icons carry U+FE0F so they render as colour emoji', async () => {
+  const { CAMBRIAN_COLORS, HUMAN_COLORS, EVO_COLORS, emojiPresentation } = await import('../scripts/utils/color-utils.js')
+  for (const map of [CAMBRIAN_COLORS, HUMAN_COLORS, EVO_COLORS]) {
+    for (const [suit, { icon }] of Object.entries(map)) {
+      const base = icon.replace(/️/g, '')
+      if (!/\p{Emoji_Presentation}/u.test(base)) assert.ok(icon.endsWith('️'), `${suit} icon ${icon} lacks U+FE0F`)
+    }
+  }
+  assert.equal(emojiPresentation('🛡 x 👁️ y 🍽'), '🛡️ x 👁️ y 🍽️')
+})
+
+test('rulebook tables are wrapped in a scroll box', async () => {
+  const { wrapTables } = await import('../scripts/generators/rulebook-html.js')
+  assert.equal(wrapTables('<p>a</p><table>\n<tr></tr></table>'), '<p>a</p><div class="table-scroll"><table>\n<tr></tr></table></div>')
+})
+
+test('print sheets carry a screen-only header outside .sheet: deck, print index, "Sheet N of M"', async () => {
+  const { generatePrintSheet } = await import('../scripts/generators/sheet-html.js')
+  const md = await readFile(new URL('../cambrian_prehistory_deck.md', import.meta.url), 'utf-8')
+  const cards = extractCardsFromMarkdown(md, 'cambrian').slice(0, 9)
+  const html = await generatePrintSheet(cards, 2, 'Cambrian Prehistory Deck', 9)
+  const nav = html.match(/<nav class="sheet-nav no-print"[\s\S]*?<\/nav>/)
+  assert.ok(nav, 'sheet-nav.no-print present')
+  assert.ok(nav[0].includes('href="../index.html"') && nav[0].includes('href="print-index.html"'))
+  assert.ok(nav[0].includes('Sheet 2 of 9'))
+  assert.ok(html.indexOf('</nav>') < html.indexOf('<div class="sheet"'), 'header precedes the sheet, not inside it')
+  assert.ok(html.includes('<link rel="icon" href="data:,">'))
+})
+
+test('no two self-hosted font files are identical', async () => {
+  const { createHash } = await import('crypto')
+  const dir = new URL('../styles/fonts/', import.meta.url)
+  const seen = new Map()
+  for (const f of await readdir(dir)) {
+    const hash = createHash('sha256').update(await readFile(new URL(f, dir))).digest('hex')
+    assert.ok(!seen.has(hash), `${f} duplicates ${seen.get(hash)}`)
+    seen.set(hash, f)
+  }
+})

@@ -2,6 +2,7 @@
 
 import { marked } from 'marked'
 import { readText, writeText, ensureDir, resolveFromRoot } from '../utils/file-utils.js'
+import { emojiPresentation } from '../utils/color-utils.js'
 import { join } from 'path'
 
 const RULEBOOK_FILES = [
@@ -23,9 +24,6 @@ export const RULEBOOK_SECTIONS = RULEBOOK_FILES.map(entry => `${entry.id}.html`)
  */
 export async function generateRulebookHtml(outputDir, { cardCounts = {} } = {}) {
   await ensureDir(outputDir)
-  await ensureDir(join(outputDir, 'styles'))
-  
-  // Copy styles
 
   const sections = []
   
@@ -41,7 +39,7 @@ export async function generateRulebookHtml(outputDir, { cardCounts = {} } = {}) 
       continue
     }
 
-    const content = marked.parse(markdown)
+    const content = wrapTables(emojiPresentation(marked.parse(markdown)))
 
     sections.push({
       id: entry.id,
@@ -77,6 +75,7 @@ function generateRulebookPage(section, allSections, prevSection, nextSection) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${section.title} - Phylogenius Rulebook</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../styles/variables.css">
   <link rel="stylesheet" href="../styles/rulebook.css">
 </head>
@@ -85,17 +84,21 @@ function generateRulebookPage(section, allSections, prevSection, nextSection) {
     <h1 class="rulebook__title">${section.title}</h1>
   </header>
 
-  ${navHtml}
+  <div class="rulebook-layout">
+    ${navHtml}
 
-  <main class="rulebook__content">
-    ${section.content}
-  </main>
+    <div class="rulebook__main">
+      <main class="rulebook__content">
+        ${section.content}
+      </main>
 
-  <footer class="rulebook__footer">
-    <p>Phylogenius Card Game System</p>
-    ${prevSection ? `<a href="${prevSection.href}" class="rulebook__nav-link">← ${prevSection.title}</a>` : '<span></span>'}
-    ${nextSection ? `<a href="${nextSection.href}" class="rulebook__nav-link">${nextSection.title} →</a>` : '<span></span>'}
-  </footer>
+      <footer class="rulebook__footer">
+        <p>Phylogenius Card Game System</p>
+        ${prevSection ? `<a href="${prevSection.href}" class="rulebook__nav-link">← ${prevSection.title}</a>` : '<span></span>'}
+        ${nextSection ? `<a href="${nextSection.href}" class="rulebook__nav-link">${nextSection.title} →</a>` : '<span></span>'}
+      </footer>
+    </div>
+  </div>
 </body>
 </html>`
 }
@@ -111,6 +114,9 @@ function generateNav(sections, currentId) {
   return `<nav class="rulebook__nav">
     <ul class="nav__list">
       <li class="nav__item">
+        <a href="../index.html" class="nav__link">← Site Home</a>
+      </li>
+      <li class="nav__item">
         <a href="index.html" class="nav__link">Rulebook Home</a>
       </li>
       ${items}
@@ -119,6 +125,17 @@ function generateNav(sections, currentId) {
       </li>
     </ul>
   </nav>`
+}
+
+/**
+ * Wrap every table in a `.table-scroll` box so a wide table scrolls inside
+ * itself on a phone instead of making the whole page scroll sideways
+ * (rulebook.css makes the box `overflow: visible` again for print).
+ */
+export function wrapTables(html) {
+  return html
+    .replace(/<table(\s[^>]*)?>/g, (tag) => `<div class="table-scroll">${tag}`)
+    .replace(/<\/table>/g, '</table></div>')
 }
 
 function generateRulebookIndex(sections, cardCounts) {
@@ -135,6 +152,7 @@ function generateRulebookIndex(sections, cardCounts) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phylogenius Rulebook</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../styles/variables.css">
   <link rel="stylesheet" href="../styles/rulebook.css">
   <style>
@@ -145,13 +163,20 @@ function generateRulebookIndex(sections, cardCounts) {
     }
     .index-header h1 {
       font-family: var(--font-title);
-      font-size: 48pt;
+      font-size: clamp(2.2rem, 11vw, 48pt);
       color: var(--cambrian-body);
       margin: 0;
     }
     .index-header p {
       font-size: 18pt;
       color: var(--color-text-secondary);
+    }
+    .index-header .index-home { font-size: 1rem; margin: 0; }
+    .index-home a { color: var(--cambrian-body); font-weight: 600; text-decoration: none; }
+    .index-home a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .index-header { padding: 40px 16px 10px; }
+      .sections-grid { padding: 16px; grid-template-columns: 1fr; }
     }
     .sections-grid {
       display: grid;
@@ -191,6 +216,7 @@ function generateRulebookIndex(sections, cardCounts) {
   <div class="index-header">
     <h1>Phylogenius</h1>
     <p>Evolutionary Card Game System</p>
+    <p class="index-home"><a href="../index.html">← Phylogenius Home</a></p>
   </div>
   
   <div class="sections-grid">

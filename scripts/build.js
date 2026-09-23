@@ -150,7 +150,8 @@ async function generateCardsIndex(cardsDir, cardCounts = {}) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phylogenius Card Decks</title>
-  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../styles/fonts.css">
   <style>
     :root {
       --cambrian: #0d3b66;
@@ -174,16 +175,18 @@ async function generateCardsIndex(cardsDir, cardCounts = {}) {
       justify-content: center;
     }
     .container {
+      width: 100%;
       max-width: 900px;
       padding: 60px 30px;
       text-align: center;
     }
     h1 {
-      font-size: 3.5rem;
+      font-size: clamp(2rem, 10vw, 3.5rem);
       color: var(--cambrian);
       margin: 0 0 10px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
+      overflow-wrap: anywhere;
     }
     .subtitle {
       font-family: 'Crimson Pro', serif;
@@ -194,7 +197,7 @@ async function generateCardsIndex(cardsDir, cardCounts = {}) {
     }
     .deck-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
       gap: 25px;
     }
     .deck-card {
@@ -273,6 +276,13 @@ async function generateCardsIndex(cardsDir, cardCounts = {}) {
       color: var(--cambrian);
       text-decoration: none;
     }
+    @media (max-width: 600px) {
+      .container { padding: 36px 16px; }
+      .subtitle { margin-bottom: 32px; }
+      .deck-grid { gap: 16px; }
+      .deck-card { padding: 28px 20px; }
+      footer { margin-top: 32px; }
+    }
   </style>
 </head>
 <body>
@@ -312,6 +322,7 @@ async function generateRootIndex(distDir, cardCounts = {}) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phylogenius</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles/variables.css">
   <style>
     * { box-sizing: border-box; }
@@ -329,12 +340,14 @@ async function generateRootIndex(distDir, cardCounts = {}) {
     main { max-width: 640px; width: 100%; }
     h1 {
       font-family: var(--font-title);
-      font-size: 3rem;
+      /* Scales down with the viewport so the 11 capitals always fit on a phone. */
+      font-size: clamp(1.8rem, 9vw, 3rem);
       color: var(--cambrian-body);
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: clamp(0.02em, 1vw, 0.08em);
       margin: 0 0 4px;
       text-align: center;
+      overflow-wrap: anywhere;
     }
     .subtitle {
       font-family: var(--font-flavour);
@@ -377,6 +390,12 @@ async function generateRootIndex(distDir, cardCounts = {}) {
       border: 1px solid var(--color-border);
       border-radius: 4px;
       background: var(--color-bg-alt);
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      body { padding: 28px 16px; }
+      section { padding: 18px 16px; }
+      li { gap: 8px; flex-wrap: wrap; }
     }
   </style>
 </head>

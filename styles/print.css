@@ -57,6 +57,8 @@
 /* Screen preview - nice presentation */
 @media screen {
   .print-sheet {
+    box-sizing: border-box;
+    margin: 0;
     padding: 30px;
     background: 
       linear-gradient(45deg, #d4d0c8 25%, transparent 25%),
@@ -75,6 +77,53 @@
     border-radius: 2px;
   }
 
+  /* Narrow windows: --sheet-zoom (set on <html> by the sheet page's script)
+     shrinks the whole A4 preview to the window width; 1 on a desktop. */
+  .sheet {
+    zoom: var(--sheet-zoom, 1);
+  }
+
+  /* On-screen navigation above the sheet (.no-print: hidden on paper). */
+  .sheet-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    max-width: 210mm;
+    margin: 0 auto 20px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+  }
+
+  .sheet-nav a {
+    color: var(--cambrian-body);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 12px;
+    background: white;
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sheet-nav a:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .sheet-nav__count {
+    font-family: var(--font-mono);
+    color: var(--color-text-secondary);
+  }
+
+  .sheet-nav__step {
+    display: flex;
+    gap: 8px;
+  }
+
+  .sheet-nav__step:empty {
+    display: none;
+  }
+
   .sheet__header {
     position: absolute;
     top: -25px;
@@ -82,6 +131,17 @@
     font-family: var(--font-mono);
     font-size: 11px;
     color: #666;
+  }
+
+  @media (max-width: 600px) {
+    .print-sheet {
+      padding: 12px;
+    }
+
+    .sheet-nav {
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
   }
 }
 

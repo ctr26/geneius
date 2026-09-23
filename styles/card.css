@@ -343,7 +343,11 @@
 }
 
 /* Page wrapper for single card view */
+/* border-box + margin 0: the padding sits inside the 100vh, so a single card
+   page does not scroll vertically for nothing. */
 .card-page {
+  box-sizing: border-box;
+  margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

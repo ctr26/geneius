@@ -21,6 +21,7 @@ export async function generateCardPage(card, deckType) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${card.trait} - ${getDeckTitle(deckType)}</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../styles/variables.css">
   <link rel="stylesheet" href="../../styles/card.css">
 </head>
@@ -66,6 +67,7 @@ export async function generateDeckIndex(cards, deckType, deckMeta) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${getDeckTitle(deckType)} - Card Index</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../styles/variables.css">
   <style>
     * { box-sizing: border-box; }

@@ -42,6 +42,10 @@ There is also a `Makefile` with the same targets (`make cards rulebook pdf test 
 
 Set `PUPPETEER_EXECUTABLE_PATH` to use a system Chromium for the PDF step.
 
+The HTML in `dist/` works straight from disk (`file://`), except that Firefox blocks
+fonts loaded from parent folders over `file://`; for the exact fonts in Firefox, serve
+`dist/` locally, e.g. `npx http-server dist`.
+
 ## Output layout
 
 ```

@@ -14,9 +14,15 @@
   max-width: 1100px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: var(--nav-width) 1fr;
+  /* minmax(0, 1fr): the text column may shrink below its widest table, which
+     then scrolls inside its own .table-scroll box instead of widening the page. */
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
   gap: 40px;
-  padding: 40px 30px;
+  padding: 0 30px 40px;
+}
+
+.rulebook__main {
+  min-width: 0;
 }
 
 /* Header - grand title treatment */
@@ -116,6 +122,7 @@
 
 /* Content - rich typography */
 .rulebook__content {
+  overflow-wrap: break-word;
   background: var(--color-bg);
   border-radius: 10px;
   padding: 40px 50px;
@@ -188,6 +195,22 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* Wide tables scroll inside this box on narrow screens (wrapped at build time). */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 25px 0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* The box carries the margin and shadow (a shadow on the table would be clipped). */
+.rulebook__content .table-scroll > table {
+  margin: 0;
+  box-shadow: none;
 }
 
 .rulebook__content th,
@@ -302,8 +325,19 @@
 /* Responsive */
 @media (max-width: 900px) {
   .rulebook-layout {
-    grid-template-columns: 1fr;
-    padding: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 16px 20px;
+  }
+
+  .rulebook__header {
+    padding: 36px 16px;
+    margin-bottom: 20px;
+  }
+
+  .rulebook__title {
+    font-size: clamp(1.6rem, 8vw, 2.8rem);
+    letter-spacing: 0.03em;
   }
 
   .rulebook__nav {
@@ -332,7 +366,12 @@
   }
 
   .rulebook__content {
-    padding: 25px 20px;
+    padding: 25px 16px;
+  }
+
+  .rulebook__content th,
+  .rulebook__content td {
+    padding: 8px 10px;
   }
 
   .rulebook__footer {
@@ -372,6 +411,14 @@
   }
 
   .rulebook__content table {
+    box-shadow: none;
+  }
+
+  /* On paper a table must fragment across pages and never be clipped: undo the
+     screen-only scroll box. */
+  .table-scroll {
+    overflow: visible;
+    max-width: none;
     box-shadow: none;
   }
 }

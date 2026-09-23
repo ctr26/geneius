@@ -102,7 +102,9 @@ function buildGeneticsCard(row, suit) {
   if (!trait) return null
 
   const gene = row['gene'] || ''
-  const rsid = row['rsid'] || ''
+  // "-" in the rsID column means "no single SNP" (HLA types, opsin genes) and
+  // "Unknown" repeats nothing useful: print no rsID rather than "| -".
+  const rsid = isPlaceholder(row['rsid']) || /^\s*unknown\s*$/i.test(row['rsid']) ? '' : row['rsid'].trim()
   // The number drives the bar and sorting; the raw cell (e.g. "8% ♂", "<0.1%",
   // "12% ♀ (carriers)") is what the card prints, since the X-linked rules rely on it.
   const globalPercentText = String(row['global_percent'] || '').trim()
@@ -193,7 +195,15 @@ function generateGeneticsFlavour(trait, gene) {
     'Red Hair': 'Kissed by fire',
     'Blue Eyes': 'A single mutation, 10,000 years ago'
   }
-  return flavours[trait] || `Encoded by ${gene}`
+  if (flavours[trait]) return flavours[trait]
+  // "Encoded by Unknown/Multiple" says nothing: no flavour line at all (the template hides it).
+  if (isPlaceholder(gene) || /^(unknown|multiple|various|polygenic)$/i.test(gene.trim())) return ''
+  return `Encoded by ${gene.trim()}`
+}
+
+/** Empty, "-", "–", "—", "n/a" or "?" table cells: a deliberate "no value". */
+function isPlaceholder(value) {
+  return /^\s*(?:[-–—?]|n\/?a)?\s*$/i.test(String(value ?? ''))
 }
 
 export function groupCardsBySuit(cards) {

@@ -1,7 +1,11 @@
 import { useMemo } from 'react'
-import Plot from 'react-plotly.js'
+import PlotModule from 'react-plotly.js'
 import type { PathwayGraph } from '../data/types'
 import type { PerturbationState } from '../store/puzzleStore'
+
+// react-plotly.js is CommonJS: the production bundle hands back the module
+// object, not the component, and rendering that crashes the page.
+const Plot = (PlotModule as unknown as { default?: typeof PlotModule }).default ?? PlotModule
 
 interface Props {
   perturbation: PerturbationState | null
@@ -50,6 +54,12 @@ export function PerturbationPanel({ perturbation, pathway, onReset }: Props) {
     )
   }
 
+  const cut = pathway.edges.find((e) => e.id === perturbation.sourceEdgeId)
+  const symbol = (id: string) => pathway.genes.find((g) => g.id === id)?.symbol ?? id
+  const cutLabel = cut
+    ? `${symbol(cut.regulator)} ${cut.kind === 'inhibitory' ? '⊣' : '→'} ${symbol(cut.target)}`
+    : perturbation.sourceEdgeId
+
   // Plotly draws horizontal bar charts bottom-to-top, so to put the largest
   // |delta| at the visual top we feed the data in ASCENDING order. The trace
   // arrays therefore go smallest |delta| first.
@@ -63,7 +73,7 @@ export function PerturbationPanel({ perturbation, pathway, onReset }: Props) {
       <header className="perturbation-header">
         <h3>Cascade preview</h3>
         <p className="perturbation-sub">
-          Top affected genes after cutting <code>{perturbation.sourceEdgeId}</code>.
+          Top affected genes after cutting <code>{cutLabel}</code>.
         </p>
       </header>
       <Plot
@@ -89,7 +99,7 @@ export function PerturbationPanel({ perturbation, pathway, onReset }: Props) {
           yaxis: { automargin: true },
           paper_bgcolor: 'transparent',
           plot_bgcolor: 'transparent',
-          font: { color: '#08060d' },
+          font: { color: '#8b8696' },
         }}
         config={{ displayModeBar: false, responsive: true }}
         style={{ width: '100%' }}

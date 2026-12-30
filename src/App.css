@@ -1,6 +1,10 @@
 /* Layout primitives */
 .level-select,
 .puzzle-page {
+  /* #root is a column flexbox: without a width, auto margins shrink the page
+     to its content and the board collapses to nothing. */
+  width: 100%;
+  box-sizing: border-box;
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 24px;
@@ -98,6 +102,9 @@
 .pathway-board {
   grid-column: 1;
   grid-row: 1 / span 2;
+  /* Cytoscape's canvases take their left edge from the inline position, so the
+     centred text of #root would push the graph off the board. */
+  text-align: left;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
@@ -232,6 +239,9 @@
   border: 2px solid var(--accent);
   border-radius: 12px;
   padding: 32px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
   box-shadow: var(--shadow);
   text-align: center;
   z-index: 10;
@@ -242,6 +252,32 @@
 .win-modal a {
   color: var(--accent);
   font-weight: 500;
+}
+.win-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 20px;
+}
+.win-actions button,
+.perturbation-reset {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 14px;
+  cursor: pointer;
+}
+.perturbation-panel {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--bg);
 }
 .win-modal .win-score {
   font-size: 16px;
@@ -261,8 +297,14 @@
   }
   .pathway-board,
   .hud,
-  .gene-palette {
+  .gene-palette,
+  .perturbation-panel {
     grid-column: 1;
     grid-row: auto;
+  }
+  /* Keep the cascade next to the board that drives it. */
+  .pathway-board,
+  .perturbation-panel {
+    order: -1;
   }
 }

@@ -1,4 +1,4 @@
-# Netlify deployment config for phylogenius.
+# Netlify deployment config for geneius.
 # Local builds default to VITE_BASE='/'; on Netlify the site is served from
 # the root of the chosen subdomain, so '/' is the right base path.
 

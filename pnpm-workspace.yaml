@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  # Only prints a banner. pnpm 11 fails the install unless each build script is listed.
+  es5-ext: false

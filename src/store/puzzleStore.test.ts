@@ -163,6 +163,13 @@ describe('puzzleStore', () => {
     expect(usePuzzleStore.getState().perturbation).toBeNull()
   })
 
+  it('reset also clears the perturbation', () => {
+    usePuzzleStore.getState().start(pathway)
+    usePuzzleStore.getState().perturb('e1')
+    usePuzzleStore.getState().reset()
+    expect(usePuzzleStore.getState().perturbation).toBeNull()
+  })
+
   it('perturb is a no-op when no puzzle is active', () => {
     usePuzzleStore.getState().perturb('e1')
     expect(usePuzzleStore.getState().perturbation).toBeNull()

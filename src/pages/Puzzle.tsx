@@ -1,20 +1,25 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { GenePalette } from '../components/GenePalette'
 import { HUD } from '../components/HUD'
 import { PathwayBoard } from '../components/PathwayBoard'
-import { PerturbationPanel } from '../components/PerturbationPanel'
 import { findPathway, loadPathwayCollection } from '../data/loader'
 import type { PathwayGraph } from '../data/types'
 import { starsForScore } from '../engine/scoring'
 import { useProgressStore } from '../store/progressStore'
 import { usePuzzleStore } from '../store/puzzleStore'
 
+// Plotly is most of the bundle and only needed after a win.
+const PerturbationPanel = lazy(() =>
+  import('../components/PerturbationPanel').then((m) => ({ default: m.PerturbationPanel })),
+)
+
 export function Puzzle() {
   const params = useParams<{ id: string }>()
   const pathwayId = params.id ?? ''
   const [pathway, setPathway] = useState<PathwayGraph | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [winDismissed, setWinDismissed] = useState(false)
   const puzzle = usePuzzleStore((s) => s.puzzle)
   const lastCheck = usePuzzleStore((s) => s.lastCheck)
   const lastScore = usePuzzleStore((s) => s.lastScore)
@@ -66,6 +71,7 @@ export function Puzzle() {
   function handleCheck() {
     const result = check()
     if (result.solved) {
+      setWinDismissed(false)
       const score = usePuzzleStore.getState().lastScore ?? 0
       recordWin(pathwayId, starsForScore(score))
     }
@@ -73,6 +79,12 @@ export function Puzzle() {
 
   function handleHint() {
     hint()
+  }
+
+  function handleExplore() {
+    setWinDismissed(true)
+    // On a phone the board is above the Check button, so bring it back.
+    window.scrollTo({ top: 0 })
   }
 
   const solved = lastCheck?.solved === true
@@ -97,17 +109,20 @@ export function Puzzle() {
           onReset={reset}
           onHint={handleHint}
         />
-        <GenePalette genes={pathway.genes} onPlace={place} />
+        {solved ? (
+          <Suspense fallback={<section className="perturbation-panel">Loading…</section>}>
+            <PerturbationPanel
+              perturbation={perturbation}
+              pathway={pathway}
+              onReset={resetPerturbation}
+            />
+          </Suspense>
+        ) : (
+          <GenePalette genes={pathway.genes} onPlace={place} />
+        )}
       </div>
-      {solved ? (
-        <PerturbationPanel
-          perturbation={perturbation}
-          pathway={pathway}
-          onReset={resetPerturbation}
-        />
-      ) : null}
-      {solved ? (
-        <div role="dialog" aria-modal="true" aria-label="solved" className="win-modal">
+      {solved && !winDismissed ? (
+        <div role="dialog" aria-label="solved" className="win-modal">
           <h2>Pathway reconstructed</h2>
           <p>You placed every missing edge. Nice biology.</p>
           {lastScore !== null ? (
@@ -117,7 +132,12 @@ export function Puzzle() {
               {'☆'.repeat(3 - starsForScore(lastScore))}
             </p>
           ) : null}
-          <Link to="/">Pick the next puzzle →</Link>
+          <div className="win-actions">
+            <button type="button" onClick={handleExplore}>
+              Explore this pathway
+            </button>
+            <Link to="/">Pick the next puzzle →</Link>
+          </div>
         </div>
       ) : null}
     </main>

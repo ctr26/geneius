@@ -41,7 +41,7 @@ export function LevelSelect() {
   return (
     <main className="level-select">
       <header>
-        <h1>phylogenius</h1>
+        <h1>geneius</h1>
         <p className="tagline">Reconstruct the pathway. Perturb it. Learn the biology.</p>
       </header>
       {pathways === null ? (

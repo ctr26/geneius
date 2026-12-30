@@ -51,6 +51,6 @@ export const useProgressStore = create<ProgressState>()(
       },
       clearAll: () => set({ clearedPathways: [], bestStars: {} }),
     }),
-    { name: 'phylogenius-progress', storage },
+    { name: 'geneius-progress', storage },
   ),
 )

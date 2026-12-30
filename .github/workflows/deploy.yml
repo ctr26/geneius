@@ -15,10 +15,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VITE_BASE: /phylogenius/
+  VITE_BASE: /geneius/
 
 jobs:
   build:
+    # Skipped until GitHub Pages is switched on in the repository settings.
+    if: github.event.repository.has_pages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +33,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # Pages has no rewrite rule; serving the app as the 404 page keeps
+      # /puzzle/... links working when opened directly or reloaded.
+      - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

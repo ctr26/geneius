@@ -84,7 +84,7 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
   reset: () => {
     const current = get().puzzle
     if (!current) return
-    set({ puzzle: resetPlacements(current), lastCheck: null })
+    set({ puzzle: resetPlacements(current), lastCheck: null, perturbation: null })
   },
   check: () => {
     const current = get().puzzle

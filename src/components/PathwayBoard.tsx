@@ -22,16 +22,8 @@ interface Props {
   lastCheck: CheckResult | null
   perturbation?: PerturbationProps | null | undefined
   /**
-   * Optional click-on-edge handler. We extract the underlying pathway edge
-   * id from the rendered Cytoscape element id, which has one of three
-   * conventional prefixes: `kept-<id>`, `ghost-<id>`, or `placed-<id>`.
-   *
-   * For perturb mode (v1) we map kept and ghost edges back to the real
-   * pathway edge id. Placed edges (player-drawn) are tappable, but we ignore
-   * them — the perturbation engine takes a pathway-edge id, and placed
-   * edges have a transient `placementId` that the engine doesn't know
-   * about. A future iteration could resolve placements to the matching
-   * hidden edge before calling `propagate`.
+   * Optional click-on-edge handler, called with the pathway edge id. A placed
+   * edge that matches no hidden edge has no pathway id, so taps on it do nothing.
    */
   onEdgeClick?: ((edgeId: string) => void) | undefined
 }
@@ -46,6 +38,7 @@ function buildElements(puzzle: Puzzle, lastCheck: CheckResult | null): ElementDe
   const keptEdges: ElementDefinition[] = puzzle.keptEdges.map((e) => ({
     data: {
       id: `kept-${e.id}`,
+      edgeId: e.id,
       source: e.regulator,
       target: e.target,
       kind: e.kind,
@@ -62,6 +55,9 @@ function buildElements(puzzle: Puzzle, lastCheck: CheckResult | null): ElementDe
     return {
       data: {
         id: `placed-${p.placementId}`,
+        edgeId: puzzle.hiddenEdges.find(
+          (h) => h.regulator === p.regulator && h.target === p.target && h.kind === p.kind,
+        )?.id,
         source: p.regulator,
         target: p.target,
         kind: p.kind,
@@ -80,6 +76,7 @@ function buildElements(puzzle: Puzzle, lastCheck: CheckResult | null): ElementDe
     .map((e) => ({
       data: {
         id: `ghost-${e.id}`,
+        edgeId: e.id,
         source: e.regulator,
         target: e.target,
         kind: e.kind,
@@ -160,18 +157,6 @@ const baseStylesheet: StyleRule[] = [
   },
 ]
 
-/**
- * Resolve the underlying pathway edge id from a Cytoscape element id.
- *
- * Returns null for placed edges — see the comment on `Props.onEdgeClick`.
- * Exported for the tap handler (private to the file, not the module API).
- */
-function resolveEdgeId(cytoscapeId: string): string | null {
-  if (cytoscapeId.startsWith('kept-')) return cytoscapeId.slice('kept-'.length)
-  if (cytoscapeId.startsWith('ghost-')) return cytoscapeId.slice('ghost-'.length)
-  return null
-}
-
 export function PathwayBoard({ puzzle, lastCheck, perturbation, onEdgeClick }: Props) {
   const elements = useMemo(() => buildElements(puzzle, lastCheck), [puzzle, lastCheck])
 
@@ -199,15 +184,14 @@ export function PathwayBoard({ puzzle, lastCheck, perturbation, onEdgeClick }: P
 
   const onCy = useCallback(
     (cy: Core) => {
-      if (!onEdgeClick) return
-      // Defensive: remove any previously registered handlers before binding,
-      // so re-renders don't stack listeners.
+      // Remove any previously registered handler first, so re-renders don't
+      // stack listeners and a reset puzzle stops responding to taps.
       cy.removeListener('tap', 'edge')
+      if (!onEdgeClick) return
       cy.on('tap', 'edge', (evt: EventObject) => {
-        const elem = evt.target as unknown as { id: () => string }
-        const cytoscapeId = elem.id()
-        const resolved = resolveEdgeId(cytoscapeId)
-        if (resolved) onEdgeClick(resolved)
+        const elem = evt.target as unknown as { data: (key: string) => string | undefined }
+        const edgeId = elem.data('edgeId')
+        if (edgeId) onEdgeClick(edgeId)
       })
     },
     [onEdgeClick],

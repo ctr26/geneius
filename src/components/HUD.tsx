@@ -20,8 +20,8 @@ export function HUD({ puzzle, lastCheck, lastScore, onCheck, onReset, onHint }: 
   const hintsUsed = puzzle.hintsUsed
   const hintsRemaining = Math.max(0, MAX_HINTS - hintsUsed)
   const allHidden = puzzle.revealedHints.length >= totalHidden
-  const hintDisabled = hintsRemaining === 0 || allHidden
   const solved = lastCheck?.solved === true
+  const hintDisabled = solved || hintsRemaining === 0 || allHidden
   return (
     <aside className="hud" aria-label="puzzle status">
       <h2>{puzzle.pathway.name}</h2>
@@ -62,7 +62,7 @@ export function HUD({ puzzle, lastCheck, lastScore, onCheck, onReset, onHint }: 
         ) : null}
       </dl>
       <div className="hud-actions">
-        <button type="button" onClick={onCheck} disabled={placed === 0}>
+        <button type="button" onClick={onCheck} disabled={solved || placed === 0}>
           Check
         </button>
         <button type="button" onClick={onReset} disabled={placed === 0}>

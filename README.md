@@ -1,8 +1,8 @@
-# phylogenius
+# geneius
 
-A browser-based puzzle game where the player reconstructs and perturbs real molecular pathways. Built on Reactome topology and STRING protein–protein interactions, pre-baked as static assets so the game runs anywhere a browser does.
+A browser-based puzzle game where the player reconstructs and perturbs real molecular pathways. The ten pathways are hand-curated and shipped as static files, so the game runs anywhere a browser does.
 
-> **Status**: MVP working locally on `feat/mvp-pathway-reconstruction`. Five hand-curated tutorial puzzles, place-the-edge mechanic, deterministic win condition. Deployment to GitHub Pages is wired but not yet pushed.
+> **Status**: ten hand-curated pathways, playable on desktop and phone. Not online yet; see [Putting it online](#putting-it-online).
 
 ## How it plays today
 
@@ -17,7 +17,7 @@ Hidden edges are chosen deterministically from a seeded RNG (Mulberry32 keyed on
 ```bash
 pnpm install
 pnpm dev          # http://localhost:5173
-pnpm test         # vitest run (36 unit tests)
+pnpm test         # vitest run (unit tests)
 pnpm typecheck    # tsc -b --noEmit
 pnpm lint         # eslint .
 pnpm e2e:install  # one-time: install Chromium for Playwright
@@ -26,7 +26,23 @@ pnpm build        # static site → dist/
 pnpm check        # lint + typecheck + vitest in one go
 ```
 
-CI runs everything above on push / PR; the deploy workflow ships `dist/` to GitHub Pages under `/phylogenius/` (path injected via `VITE_BASE`).
+CI runs lint, typecheck, unit tests, build and the end-to-end tests on push / PR.
+
+## Putting it online
+
+Either host works; nothing goes live until you switch one on.
+
+**GitHub Pages** (needs a public repository, or a paid GitHub plan)
+
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Actions → **deploy** → Run workflow. Later pushes to `main` deploy themselves.
+3. The game is served at `https://<owner>.github.io/geneius/`.
+
+If the repository is renamed, change `VITE_BASE` in `.github/workflows/deploy.yml`.
+
+**Netlify** (works while the repository is private)
+
+Import the repository at [app.netlify.com/start](https://app.netlify.com/start); `netlify.toml` has the build settings.
 
 ## Architecture
 
@@ -36,15 +52,15 @@ CI runs everything above on push / PR; the deploy workflow ships `dist/` to GitH
 - `src/components/` — `PathwayBoard` (Cytoscape.js host), `HUD`, `GenePalette`. Each has Vitest + Testing Library coverage where it makes sense.
 - `src/pages/` — `LevelSelect` and `Puzzle`, wired through `react-router-dom`.
 - `e2e/puzzle-flow.spec.ts` — Playwright spec that solves the MAPK tutorial end-to-end against `pnpm preview`.
-- `scripts/build-data/` — opt-in Reactome importer (`pnpm exec tsx scripts/build-data/index.ts --reactome R-HSA-…`). The 10 canonical puzzles are still hand-curated; this CLI proves out the schema mapping and is exercised against fixture HTTP responses in `fetch-reactome.test.ts`. `pnpm build:data:check` runs the no-op path used by CI.
+- `scripts/build-data/` — opt-in Reactome importer (`pnpm exec tsx scripts/build-data/index.ts --reactome R-HSA-…`). The 10 canonical puzzles are still hand-curated; this CLI proves out the schema mapping and is exercised against fixture HTTP responses in `fetch-reactome.test.ts`.
 
 ## Roadmap
 
-The build is split into eight incremental PRs (see `~/.claude/plans/https-github-com-ctr26-phylogenius-using-sprightly-wigderson.md` for the long-form plan).
+The build is split into eight steps (see [`docs/plans/`](docs/plans/) for the long-form plan).
 
-1. ✅ **MVP** — bootstrap + 5 hand-curated puzzles + place-the-edge mechanic (this branch)
-2. Difficulty curve + scoring + a real Reactome / STRING fetch pipeline
-3. **Perturbation visualization** — remove an edge → UMAP / force / logFC update
+1. ✅ **MVP** — bootstrap + 5 hand-curated puzzles + place-the-edge mechanic
+2. ✅ Scoring, hints and an opt-in Reactome importer
+3. ✅ **Perturbation visualization** — cut an edge → logFC cascade
 4. **Hard mode + assay tools** — co-IP, RNA-seq, CRISPR screen, ChIP-seq
 5. Synthetic lethality + haploinsufficiency puzzle types
 6. Point mutations + up/downregulation modifiers
@@ -53,8 +69,8 @@ The build is split into eight incremental PRs (see `~/.claude/plans/https-github
 
 ## Biology sources
 
-- **Reactome** — pathway topology (CC BY 4.0). [reactome.org](https://reactome.org/)
-- **STRING** — protein–protein interactions, intended for PR #2's build-time fetcher. [string-db.org](https://string-db.org/)
+- **Reactome** — pathway topology for the opt-in importer (CC BY 4.0); the shipped pathways do not use it. [reactome.org](https://reactome.org/)
+- **STRING** — protein–protein interactions, intended for a build-time fetcher; not used yet. [string-db.org](https://string-db.org/)
 - **Inspiration**: Cui et al., _TxPert: using multiple knowledge graphs for prediction of transcriptomic perturbation effects_, Nature Biotech 2026 ([doi:10.1038/s41587-026-03113-4](https://www.nature.com/articles/s41587-026-03113-4)). No model is integrated — perturbation deltas are deterministic rule-based propagation over the topology, so puzzles are always solvable from the graph alone.
 
 Legacy print-card-game design is preserved under [`docs/legacy/`](docs/legacy/README.md) and contains real-variant content reusable in later PRs.

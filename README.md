@@ -26,7 +26,7 @@ pnpm build        # static site → dist/
 pnpm check        # lint + typecheck + vitest in one go
 ```
 
-CI runs everything above on push / PR.
+CI runs lint, typecheck, unit tests, build and the end-to-end tests on push / PR.
 
 ## Putting it online
 
@@ -52,7 +52,7 @@ Import the repository at [app.netlify.com/start](https://app.netlify.com/start);
 - `src/components/` — `PathwayBoard` (Cytoscape.js host), `HUD`, `GenePalette`. Each has Vitest + Testing Library coverage where it makes sense.
 - `src/pages/` — `LevelSelect` and `Puzzle`, wired through `react-router-dom`.
 - `e2e/puzzle-flow.spec.ts` — Playwright spec that solves the MAPK tutorial end-to-end against `pnpm preview`.
-- `scripts/build-data/` — opt-in Reactome importer (`pnpm exec tsx scripts/build-data/index.ts --reactome R-HSA-…`). The 10 canonical puzzles are still hand-curated; this CLI proves out the schema mapping and is exercised against fixture HTTP responses in `fetch-reactome.test.ts`. `pnpm build:data:check` runs the no-op path used by CI.
+- `scripts/build-data/` — opt-in Reactome importer (`pnpm exec tsx scripts/build-data/index.ts --reactome R-HSA-…`). The 10 canonical puzzles are still hand-curated; this CLI proves out the schema mapping and is exercised against fixture HTTP responses in `fetch-reactome.test.ts`.
 
 ## Roadmap
 

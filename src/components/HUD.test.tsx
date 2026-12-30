@@ -56,6 +56,24 @@ describe('HUD', () => {
     expect(screen.getByRole('button', { name: /Reset/i })).toBeDisabled()
   })
 
+  it('leaves only Reset available once the puzzle is solved', () => {
+    const puzzle = generatePuzzle(pathway, { difficulty: 1, seed: 1 })
+    puzzle.placements = [{ regulator: 'A', target: 'B', kind: 'activating', placementId: 'p1' }]
+    render(
+      <HUD
+        puzzle={puzzle}
+        lastCheck={{ solved: true, missing: [], wrong: [], correct: puzzle.placements }}
+        lastScore={100}
+        onCheck={noop}
+        onReset={noop}
+        onHint={noop}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Check/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /hint/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Reset/i })).toBeEnabled()
+  })
+
   it('fires onCheck when Check is clicked with placements', async () => {
     const puzzle = generatePuzzle(pathway, { difficulty: 1, seed: 1 })
     puzzle.placements = [{ regulator: 'A', target: 'B', kind: 'activating', placementId: 'p1' }]

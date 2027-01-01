@@ -13,7 +13,8 @@ async function link(page: Page, from: string, to: string) {
 /** Tap a gene where the player sees it, measured from the canvas. */
 async function tapOnBoard(page: Page, geneId: string) {
   const board = page.getByTestId('pathway-board')
-  await board.scrollIntoViewIfNeeded()
+  // To the top, or the action bar stuck to the bottom of the screen covers some genes.
+  await board.evaluate((el) => el.scrollIntoView({ block: 'start' }))
   const { x, y } = await board.evaluate((el, id) => {
     type Cy = { getElementById: (id: string) => { renderedPosition: () => { x: number; y: number } } }
     const host = [...el.querySelectorAll('div')].find((d) => '_cyreg' in d) as
@@ -47,7 +48,6 @@ for (const [name, viewport] of [
       await page.getByRole('button', { name: 'Knock out EGF' }).click()
       await expect(page.getByRole('row', { name: /^EGFR/ })).toContainText('−2.00')
       await expect(page.getByTestId('possible')).toHaveText('1')
-      await gene(page, 'EGF')
 
       for (let i = 1; i < mapk.length; i++) await link(page, mapk[i - 1]!, mapk[i]!)
       await expect(page.getByTestId('fit')).toHaveText('7/7')
@@ -75,6 +75,8 @@ for (const [name, viewport] of [
       await tapOnBoard(page, 'RAF1')
       await page.getByRole('button', { name: 'Knock out RAF1' }).click()
       await expect(page.getByTestId('spent')).toHaveText('1')
+      // The knockout let go of RAF1, so this starts a link instead of ending one.
+      await tapOnBoard(page, 'RAF1')
       await tapOnBoard(page, 'MAP2K1')
       await expect(page.getByLabel('your links')).toContainText('RAF1 → MEK1')
     })
@@ -90,6 +92,15 @@ test('a wrong map says how many links are right and costs an experiment', async 
   await expect(page.getByText('6 of 7 links are right')).toBeVisible()
   await expect(page.getByTestId('spent')).toHaveText('1')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('the knockout button stays in reach on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/puzzle/tlr4-nfkb')
+  const last = page.getByRole('rowheader').last().getByRole('button')
+  await last.evaluate((el) => el.scrollIntoView({ block: 'end' }))
+  await last.click()
+  await expect(page.getByRole('button', { name: /^Knock out/ })).toBeInViewport()
 })
 
 test('something that is not a gene is removed, not knocked out', async ({ page }) => {

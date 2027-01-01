@@ -9,7 +9,7 @@ A browser-based puzzle game about CRISPR and gene expression. You get a set of g
 1. **Pick a level.** Ten textbook pathways, from the MAPK / ERK cascade (★) to p53 and JAK-STAT with their feedback loops (★★★★★). Every link is hidden; you are told only how many there are.
 2. **Knock a gene out.** Tap a gene, then **Knock out**. The table shows each gene's control level, its new level and the log₂ change.
 3. **Draw the map.** Tap a gene, choose *activates* or *inhibits*, then tap its target. The game marks every reading that your map fails to explain.
-4. **Check** once you have drawn the right number of links. Knockouts, hints and wrong checks each cost one experiment, and staying within the level's target earns three stars.
+4. **Check** once you have drawn the right number of links. Knockouts, hints and wrong checks each cost one experiment, and staying within the level's target earns three stars. Reloading the page starts the level afresh.
 
 ### The model
 

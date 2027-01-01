@@ -12,15 +12,17 @@ describe.each(PathwayCollectionSchema.parse(raw).pathways.map((p) => [p.id, p] a
   (_, pathway) => {
     const ids = pathway.genes.map((g) => g.id)
     const all = Object.fromEntries(ids.map((id) => [id, knockout(ids, pathway.edges, id)!]))
-    const seen = new Map<string, boolean>()
-    const isProved = (kos: string[]) => {
-      const key = [...kos].sort().join()
+    const seen = new Map<string, number>()
+    const count = (kos: string[]) => {
+      const key = [...new Set(kos)].sort().join()
       if (!seen.has(key)) {
         const readings = Object.fromEntries(kos.map((ko) => [ko, all[ko]!]))
-        seen.set(key, countPossibleMaps(ids, readings, pathway.edges.length) === 1)
+        seen.set(key, countPossibleMaps(ids, readings, pathway.edges.length))
       }
       return seen.get(key)!
     }
+    const isProved = (kos: string[]) => count(kos) === 1
+    const isPossible = (kos: string[]) => count(kos) >= 1
 
     it('has exactly one map that fits all the knockouts', () => {
       expect(countPossibleMaps(ids, all, pathway.edges.length)).toBe(1)
@@ -34,6 +36,10 @@ describe.each(PathwayCollectionSchema.parse(raw).pathways.map((p) => [p.id, p] a
         }
         expect(ids.filter((id) => all[ko]![id] !== 0).sort()).toEqual([...reached].sort())
       }
+    })
+
+    it('never rules out the real pathway, whichever one or two genes are knocked out', () => {
+      for (const a of ids) for (const b of ids) expect(isPossible([a, b])).toBe(true)
     })
 
     it('gives three stars to most sensible runs, but not for knocking everything out', () => {

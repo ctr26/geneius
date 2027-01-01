@@ -200,7 +200,7 @@
         { "id": "DLL1",   "symbol": "DLL1",   "label": "Delta-like ligand 1" },
         { "id": "NOTCH1", "symbol": "NOTCH1", "label": "Notch receptor 1" },
         { "id": "NICD",   "symbol": "NICD",   "label": "Notch intracellular domain (cleaved)", "notAGene": true },
-        { "id": "RBPJ",   "symbol": "RBPJ",   "label": "Recombining binding protein (CSL)" },
+        { "id": "RBPJ",   "symbol": "RBPJ",   "label": "Recombination signal binding protein (CSL)" },
         { "id": "HES1",   "symbol": "HES1",   "label": "Hairy/enhancer of split 1" },
         { "id": "ASCL1",  "symbol": "ASCL1",  "label": "Achaete-scute family bHLH (proneural)" }
       ],
@@ -215,7 +215,7 @@
     {
       "id": "hif1a-hypoxia",
       "name": "HIF1α hypoxia response",
-      "description": "Under normoxia, prolyl hydroxylase EGLN1 hydroxylates HIF1α so that VHL targets it for degradation. Hypoxia stalls EGLN1, HIF1α accumulates, and drives VEGFA (angiogenesis), SLC2A1/GLUT1 (glucose import) and EPO (erythropoiesis).",
+      "description": "Under normoxia, prolyl hydroxylase PHD2 (EGLN1) hydroxylates HIF1α so that VHL targets it for degradation. Hypoxia stalls PHD2, HIF1α accumulates, and drives VEGFA (angiogenesis), SLC2A1/GLUT1 (glucose import) and EPO (erythropoiesis).",
       "source": "hand-curated",
       "difficulty": 3,
       "par": 4,

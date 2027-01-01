@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { controlLevels } from '../engine/expression'
-import { readingMatches, type Fit, type Puzzle } from '../engine/puzzle'
+import { controlLevels, readingMatches } from '../engine/expression'
+import { type Fit, type Puzzle } from '../engine/puzzle'
 import { changeTint } from './changeColour'
 
 interface Props {

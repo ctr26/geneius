@@ -15,6 +15,14 @@ describe('knockout', () => {
     expect(knockout(['A', 'B', 'C'], [inh('A', 'B'), inh('B', 'C')], 'A')).toEqual({ A: -4, B: 2, C: -1 })
   })
 
+  it('rounds equal effects of opposite sign alike', () => {
+    const ids = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+    const chain = ids.slice(1, 5).map((id, i) => act(ids[i]!, id))
+    // −4 halved five times is ±0.125.
+    const seen = knockout(ids, [...chain, act('E', 'F'), inh('E', 'G')], 'A')!
+    expect([seen.F, seen.G]).toEqual([-0.13, 0.13])
+  })
+
   it('adds converging links', () => {
     const links = [act('A', 'B'), act('A', 'C'), act('B', 'D'), act('C', 'D')]
     expect(knockout(['A', 'B', 'C', 'D'], links, 'A')!.D).toBe(-2)

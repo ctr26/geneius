@@ -54,9 +54,18 @@ export function knockout(geneIds: string[], links: Link[], target: string): Prof
       if (f !== 0) for (let k = c; k <= n; k++) m[r]![k]! -= f * m[c]![k]!
     }
   }
-  return Object.fromEntries(
-    geneIds.map((id, i) => [id, Math.round((m[i]![n]! / m[i]![i]!) * 100) / 100 + 0]),
-  )
+  return Object.fromEntries(geneIds.map((id, i) => [id, toReading(m[i]![n]! / m[i]![i]!)]))
+}
+
+/** Round to 0.01 by size, so equal effects of opposite sign look equal. */
+function toReading(x: number): number {
+  const size = Math.round(Math.abs(x) * 100) / 100
+  return x < 0 && size > 0 ? -size : size
+}
+
+/** True if a predicted change and a reading are the same to the two decimals shown. */
+export function readingMatches(predicted: number, observed: number): boolean {
+  return Math.abs(predicted - observed) < 0.006
 }
 
 /** Made-up control expression levels, fixed per pathway. */

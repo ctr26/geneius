@@ -58,6 +58,13 @@ describe('puzzleStore', () => {
     expect(store().puzzle!.knockouts).toEqual(['A'])
   })
 
+  it('clearing links keeps the ones given as hints', () => {
+    store().hint()
+    store().link(bc)
+    store().clearLinks()
+    expect(store().puzzle!.links).toEqual([ab])
+  })
+
   it('starting again forgets everything', () => {
     store().knockOut('A')
     store().start(pathway)

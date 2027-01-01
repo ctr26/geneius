@@ -115,11 +115,12 @@
 .puzzle-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  grid-template-areas:
-    'board hud'
-    'bar hud'
-    'data hud';
-  grid-template-rows: auto auto 1fr;
+  gap: 16px;
+}
+.bench {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 .pathway-board,
@@ -153,7 +154,6 @@
 }
 
 .pathway-board {
-  grid-area: board;
   height: 420px;
   /* Cytoscape's canvases take their left edge from the inline position, so the
      centred text of #root would push the graph off the board. */
@@ -162,8 +162,9 @@
 }
 
 .bench-bar {
-  grid-area: bar;
+  /* Stays in reach whether the player taps the board or the table. */
   position: sticky;
+  top: 0;
   bottom: 0;
   z-index: 2;
   padding: 12px;
@@ -183,7 +184,6 @@
 }
 
 .expression {
-  grid-area: data;
   padding: 16px;
 }
 .expression h3,
@@ -238,7 +238,6 @@
 }
 
 .hud {
-  grid-area: hud;
   padding: 16px;
 }
 .hud-stats {
@@ -339,8 +338,6 @@
   }
   .puzzle-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'board' 'bar' 'data' 'hud';
-    grid-template-rows: none;
   }
   .pathway-board {
     height: 360px;

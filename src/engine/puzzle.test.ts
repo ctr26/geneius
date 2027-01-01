@@ -72,7 +72,10 @@ describe('puzzle', () => {
   it('a hint draws a missing link and corrects one of the wrong kind', () => {
     const p = giveHint(addLink(generatePuzzle(pathway), { ...ab, kind: 'inhibitory' }))
     expect(p.links).toEqual([ab])
-    expect(p.hintsUsed).toBe(1)
+    expect(p.hints).toEqual([ab])
+    // Hinted links are right, so they cannot be lost and paid for twice.
+    expect(removeLink(p, ab)).toBe(p)
+    expect(addLink(p, { ...ab, kind: 'inhibitory' })).toBe(p)
     const full = addLink(p, bc)
     expect(giveHint(full)).toBe(full)
   })
@@ -80,7 +83,7 @@ describe('puzzle', () => {
   it('takes stars off for knockouts, hints and wrong checks alike', () => {
     const p = runKnockout(generatePuzzle(pathway), 'A')
     expect(starsFor(p)).toBe(3)
-    const more = { ...p, hintsUsed: 1, wrongChecks: 1 }
+    const more = { ...p, hints: [ab], wrongChecks: 1 }
     expect(spent(more)).toBe(3)
     expect(starsFor(more)).toBe(2)
     expect(starsFor({ ...more, wrongChecks: 2 })).toBe(1)

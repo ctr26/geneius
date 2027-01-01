@@ -1,5 +1,5 @@
 import type { Link } from '../engine/expression'
-import { linkCount, parFor, spent, type Fit, type Puzzle } from '../engine/puzzle'
+import { isHint, linkCount, parFor, spent, type Fit, type Puzzle } from '../engine/puzzle'
 import type { Win } from '../store/puzzleStore'
 
 interface Props {
@@ -59,7 +59,9 @@ export function HUD(props: Props) {
           return (
             <li key={`${l.regulator}>${l.target}`}>
               <span>{name}</span>
-              {win ? null : (
+              {win ? null : isHint(puzzle, l) ? (
+                <small>hint</small>
+              ) : (
                 <>
                   <button
                     type="button"
@@ -101,9 +103,11 @@ export function HUD(props: Props) {
             </button>
           </div>
           <p role="status" className="hud-note">
-            {lastWrong === null
-              ? 'A hint draws one correct link. Hints and wrong checks each cost one experiment.'
-              : `Not yet: ${lastWrong} of ${needed} links are right.`}
+            {links.length > needed
+              ? `Too many links: remove ${links.length - needed} to check.`
+              : lastWrong !== null
+                ? `Not yet: ${lastWrong} of ${needed} links are right.`
+                : 'A hint draws one correct link. Hints and wrong checks each cost one experiment.'}
           </p>
         </>
       )}

@@ -26,6 +26,7 @@ interface PuzzleState {
   lastWrong: number | null
   win: Win | null
   start: (pathway: PathwayGraph) => void
+  leave: () => void
   knockOut: (geneId: string) => void
   link: (link: Link) => void
   unlink: (link: Link) => void
@@ -45,13 +46,14 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => {
     lastWrong: null,
     win: null,
     start: (pathway) => set({ puzzle: generatePuzzle(pathway), lastWrong: null, win: null }),
+    leave: () => set({ puzzle: null, lastWrong: null, win: null }),
     knockOut: (geneId) => {
       const { puzzle } = get()
       if (puzzle) set({ puzzle: runKnockout(puzzle, geneId) })
     },
     link: (link) => edit((p) => addLink(p, link)),
     unlink: (link) => edit((p) => removeLink(p, link)),
-    clearLinks: () => edit((p) => ({ ...p, links: [] })),
+    clearLinks: () => edit((p) => ({ ...p, links: p.hints })),
     hint: () => edit(giveHint),
     check: () => {
       const { puzzle, win } = get()

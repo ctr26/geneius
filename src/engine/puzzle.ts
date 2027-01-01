@@ -1,5 +1,5 @@
 import type { PathwayGraph } from '../data/types'
-import { knockout, type Link, type Profile } from './expression'
+import { knockout, readingMatches, type Link, type Profile } from './expression'
 import { hashSeed, mulberry32, shuffled } from './rng'
 
 export interface Puzzle {
@@ -12,7 +12,8 @@ export interface Puzzle {
   knockouts: string[]
   /** What each knockout did to every gene. */
   readings: Record<string, Profile>
-  hintsUsed: number
+  /** Links given as hints. They are right, so they stay on the map. */
+  hints: Link[]
   wrongChecks: number
 }
 
@@ -24,7 +25,7 @@ export function generatePuzzle(pathway: PathwayGraph): Puzzle {
     links: [],
     knockouts: [],
     readings: {},
-    hintsUsed: 0,
+    hints: [],
     wrongChecks: 0,
   }
 }
@@ -41,9 +42,14 @@ export function sameLink(a: Link, b: Link): boolean {
   return samePair(a, b) && a.kind === b.kind
 }
 
+export function isHint(puzzle: Puzzle, link: Link): boolean {
+  return puzzle.hints.some((h) => samePair(h, link))
+}
+
 /** Draw a link. Replaces a link of the other kind between the same two genes. */
 export function addLink(puzzle: Puzzle, link: Link): Puzzle {
   if (link.regulator === link.target) throw new Error('A gene cannot link to itself here')
+  if (isHint(puzzle, link)) return puzzle
   const { regulator, target, kind } = link
   return {
     ...puzzle,
@@ -52,6 +58,7 @@ export function addLink(puzzle: Puzzle, link: Link): Puzzle {
 }
 
 export function removeLink(puzzle: Puzzle, link: Link): Puzzle {
+  if (isHint(puzzle, link)) return puzzle
   return { ...puzzle, links: puzzle.links.filter((l) => !samePair(l, link)) }
 }
 
@@ -71,7 +78,8 @@ export function runKnockout(puzzle: Puzzle, geneId: string): Puzzle {
 export function giveHint(puzzle: Puzzle): Puzzle {
   const missing = puzzle.pathway.edges.find((e) => !puzzle.links.some((l) => sameLink(l, e)))
   if (!missing) return puzzle
-  return { ...addLink(puzzle, missing), hintsUsed: puzzle.hintsUsed + 1 }
+  const next = addLink(puzzle, missing)
+  return { ...next, hints: [...next.hints, next.links[next.links.length - 1]!] }
 }
 
 /** How many of the player's links are in the real pathway. */
@@ -88,10 +96,6 @@ export interface Fit {
   predicted: Record<string, Profile | null>
   matched: number
   total: number
-}
-
-export function readingMatches(predicted: number, observed: number): boolean {
-  return Math.abs(predicted - observed) < 0.006
 }
 
 /** Compare the player's map with the data they have already collected. */
@@ -112,7 +116,7 @@ export function fitToData(puzzle: Puzzle): Fit {
 
 /** Knockouts, hints and wrong checks all cost the same. */
 export function spent(puzzle: Puzzle): number {
-  return puzzle.knockouts.length + puzzle.hintsUsed + puzzle.wrongChecks
+  return puzzle.knockouts.length + puzzle.hints.length + puzzle.wrongChecks
 }
 
 /** Experiments allowed for three stars. Imported pathways have no tuned value. */

@@ -15,6 +15,7 @@ export function Puzzle() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const puzzle = usePuzzleStore((s) => s.puzzle)
   const start = usePuzzleStore((s) => s.start)
+  const leave = usePuzzleStore((s) => s.leave)
 
   useEffect(() => {
     let alive = true
@@ -27,8 +28,9 @@ export function Puzzle() {
       })
     return () => {
       alive = false
+      leave()
     }
-  }, [pathwayId, start])
+  }, [pathwayId, start, leave])
 
   if (loadError) {
     return (
@@ -77,6 +79,7 @@ function Bench({ puzzle }: { puzzle: PuzzleModel }) {
   function handleKnockOut(id: string) {
     knockOut(id)
     setShown(id)
+    setSelected(null)
   }
 
   function handleCheck() {
@@ -103,12 +106,12 @@ function Bench({ puzzle }: { puzzle: PuzzleModel }) {
         <p>
           {win
             ? pathway.description
-            : `${needed} links are hidden. Knock genes out, read what changes, and draw the map.`}
+            : `${needed} links are hidden. Knock genes out, read what changes and draw the map. Each link passes on half of a change; an inhibiting link flips its sign.`}
         </p>
         <details>
           <summary>How to read the data</summary>
           <ul>
-            <li>A knockout cuts a gene to a sixteenth of its control level: a change of −4.</li>
+            <li>In this model a knockout counts as a change of −4, a sixteenth of the control level.</li>
             <li>
               Each link passes half of that change to the next gene. An activating link (→) keeps
               the sign; an inhibiting link (⊣) flips it. So −4 becomes −2 or +2, then ±1, and so on.
@@ -123,69 +126,70 @@ function Bench({ puzzle }: { puzzle: PuzzleModel }) {
         </details>
       </header>
       <div className="puzzle-grid">
-        <PathwayBoard
-          puzzle={puzzle}
-          solved={win !== null}
-          selected={selected}
-          profile={shown ? (readings[shown] ?? null) : null}
-          onGeneTap={handleGeneTap}
-        />
-        <section className="bench-bar" aria-label="actions">
-          {gene ? (
-            <>
+        <div className="bench">
+          <PathwayBoard
+            puzzle={puzzle}
+            solved={win !== null}
+            selected={selected}
+            profile={shown ? (readings[shown] ?? null) : null}
+            onGeneTap={handleGeneTap}
+          />
+          <section className="bench-bar" aria-label="actions">
+            {gene ? (
+              <>
+                <p>
+                  <strong>{gene.symbol}</strong> {gene.label}
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="knockout"
+                    onClick={() => handleKnockOut(gene.id)}
+                  >
+                    {knockouts.includes(gene.id)
+                      ? 'Show its knockout'
+                      : gene.notAGene
+                        ? `Remove ${gene.symbol}`
+                        : `Knock out ${gene.symbol}`}
+                  </button>
+                  {win ? null : (
+                    <>
+                      <span>or tap a gene that it</span>
+                      <button
+                        type="button"
+                        aria-pressed={kind === 'activating'}
+                        onClick={() => setKind('activating')}
+                      >
+                        → activates
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={kind === 'inhibitory'}
+                        onClick={() => setKind('inhibitory')}
+                      >
+                        ⊣ inhibits
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            ) : (
               <p>
-                <strong>{gene.symbol}</strong> {gene.label}
+                {win
+                  ? 'Tap a gene to knock it out and watch the finished pathway respond.'
+                  : 'Tap a gene to knock it out, or to draw a link from it.'}
               </p>
-              <div>
-                <button
-                  type="button"
-                  className="knockout"
-                  disabled={knockouts.includes(gene.id)}
-                  onClick={() => handleKnockOut(gene.id)}
-                >
-                  {knockouts.includes(gene.id)
-                    ? 'Already done'
-                    : gene.notAGene
-                      ? `Remove ${gene.symbol}`
-                      : `Knock out ${gene.symbol}`}
-                </button>
-                {win ? null : (
-                  <>
-                    <span>or tap a gene that it</span>
-                    <button
-                      type="button"
-                      aria-pressed={kind === 'activating'}
-                      onClick={() => setKind('activating')}
-                    >
-                      → activates
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={kind === 'inhibitory'}
-                      onClick={() => setKind('inhibitory')}
-                    >
-                      ⊣ inhibits
-                    </button>
-                  </>
-                )}
-              </div>
-            </>
-          ) : (
-            <p>
-              {win
-                ? 'Tap a gene to knock it out and watch the finished pathway respond.'
-                : 'Tap a gene to knock it out, or to draw a link from it.'}
-            </p>
-          )}
-        </section>
-        <ExpressionTable
-          puzzle={puzzle}
-          fit={fit}
-          selected={selected}
-          onGeneTap={handleGeneTap}
-          shown={shown}
-          onShow={(id) => setShown(shown === id ? null : id)}
-        />
+            )}
+          </section>
+          <ExpressionTable
+            puzzle={puzzle}
+            fit={fit}
+            selected={selected}
+            onGeneTap={handleGeneTap}
+            shown={shown}
+            onShow={(id) => setShown(shown === id ? null : id)}
+          />
+        </div>
         <HUD
           puzzle={puzzle}
           fit={fit}

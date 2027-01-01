@@ -37,9 +37,7 @@ CI runs lint, typecheck, unit tests, build and the end-to-end tests on push / PR
 
 **GitHub Pages** is live: every push to `main` redeploys <https://ctr26.github.io/geneius/>. If the repository is renamed, change `VITE_BASE` in `.github/workflows/deploy.yml`.
 
-**Netlify** also works
-
-Import the repository at [app.netlify.com/start](https://app.netlify.com/start); `netlify.toml` has the build settings.
+**Netlify** also works: import the repository at [app.netlify.com/start](https://app.netlify.com/start); `netlify.toml` has the build settings.
 
 ## Architecture
 

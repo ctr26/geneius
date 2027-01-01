@@ -41,7 +41,7 @@ export function ExpressionFigure({ puzzle, knockout, mode, selected, onGeneTap }
   const gene = new Map(pathway.genes.map((g) => [g.id, g]))
   const column = Math.max(44, Math.min(72, 620 / geneOrder.length))
   const width = AXIS + column * geneOrder.length + 6
-  const top = Math.max(2.6, ...Object.values(profile ?? {}).map((c) => c + 0.8))
+  const top = Math.max(2.6, ...Object.values(profile ?? {}).map((c) => c + 1.6))
   const y = (v: number) => BOTTOM - ((v - FLOOR) / (top - FLOOR)) * (BOTTOM - TOP)
 
   const points = useMemo(() => {
@@ -54,9 +54,14 @@ export function ExpressionFigure({ puzzle, knockout, mode, selected, onGeneTap }
           const lost = mode === 'cells' && (v < FLOOR + 0.5 || rng() < 0.07)
           return { v: lost ? FLOOR + 0.12 + rng() * 0.2 : v, x: rng() - 0.5 }
         })
-      return mode === 'cells'
-        ? { control: draw(0, CELLS, 0.55), treated: draw(change, CELLS, 0.55) }
-        : { control: draw(0, 3, 0.07), treated: draw(change, 3, 0.07) }
+      if (mode === 'cells') return { control: draw(0, CELLS, 0.55), treated: draw(change, CELLS, 0.55) }
+      // Three replicates whose mean is exactly the bar.
+      const centred = (mean: number) => {
+        const reps = draw(0, 3, 0.07)
+        const off = reps.reduce((sum, c) => sum + c.v, 0) / 3
+        return reps.map((c) => ({ ...c, v: c.v - off + mean }))
+      }
+      return { control: centred(0), treated: centred(change) }
     })
   }, [pathway.id, geneOrder, knockout, mode, profile])
 

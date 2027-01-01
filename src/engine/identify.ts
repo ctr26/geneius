@@ -31,6 +31,12 @@ export function analyse(
   linkCount: number,
 ): Analysis {
   const n = geneIds.length
+  if (Object.keys(readings).length === 0) {
+    // No data rules nothing out: choose the linked pairs, then a kind for each.
+    let maps = 2 ** linkCount
+    for (let i = 0; i < linkCount; i++) maps = (maps * (n * (n - 1) - i)) / (i + 1)
+    return { maps: Math.round(maps), verdict: () => 'possible' }
+  }
   const zeros = () => new Array<number>(linkCount + 1).fill(0)
   // sizes[i][k]: regulator sets of k links that explain gene i.
   // withLink[i][link][k]: those of them that contain the link.

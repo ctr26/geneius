@@ -219,7 +219,7 @@ function Bench({ puzzle }: { puzzle: PuzzleModel }) {
                 : 'Bars are the mean of three replicates (dots). '}
               {shown
                 ? mode === 'cells'
-                  ? 'Left strip control, right strip knockout; the line is the mean. The number is the log₂ change.'
+                  ? 'Left strip control, right strip knockout; the line marks the gene’s level. The number is the log₂ change.'
                   : 'Grey dots are control. The number is the log₂ change.'
                 : 'Nothing is knocked out yet, so every gene sits at its control level.'}
             </p>

@@ -61,7 +61,7 @@ export function nextDeduction(
         silent === l.regulator
           ? `Knocking out ${symbol(l.regulator)} left ${symbol(l.target)} unchanged, so ${symbol(l.regulator)} is not upstream of it.`
           : `In ${ko(silent)} ${symbol(l.regulator)} moved (${formatChange(readings[silent]![l.regulator]!)}) but ${symbol(l.target)} did not. If the link were real, ${symbol(l.target)} would have moved too.`
-    } else if (analysis.verdict(other) !== 'impossible') {
+    } else if (analysis.verdict(other) === 'certain') {
       why = `The two genes are linked, but the direction of the change says ${name(other)}.`
     } else {
       why = `No set of links that fits every reading has ${symbol(l.regulator)} acting on ${symbol(l.target)}.`
@@ -82,7 +82,22 @@ export function nextDeduction(
   const round = (x: number) => Math.round(x * 100) / 100
   const explained = proved.map((l) => {
     const flip = l.kind === 'activating' ? 1 : -1
-    const half = runsWhere(l, (r, t) => t !== 0 && readingMatches(r * LINK_STRENGTH * flip, t))
+    // Knockouts where the target moved half as far as the regulator, clear of rounding.
+    const fits = knockouts.filter((k) => {
+      const r = readings[k]![l.regulator]!
+      const t = readings[k]![l.target]!
+      return k !== l.target && Math.abs(t) >= 0.1 && readingMatches(r * LINK_STRENGTH * flip, t)
+    })
+    // In which of them could no other gene have passed on the same change?
+    const alone = (k: string) =>
+      geneOrder.every(
+        (g) =>
+          g === l.regulator ||
+          g === l.target ||
+          !readingMatches(Math.abs(readings[k]![g]!) * LINK_STRENGTH, Math.abs(readings[k]![l.target]!)),
+      )
+    const half =
+      fits.find((k) => k === l.regulator && alone(k)) ?? fits.find(alone) ?? fits.find((k) => k === l.regulator) ?? fits[0]
     if (!half) {
       // Several regulators: take away what the others pass on and see what is left.
       const others = allProved.filter((o) => o.target === l.target && o.regulator !== l.regulator)
@@ -111,8 +126,12 @@ export function nextDeduction(
     const way = l.kind === 'activating' ? 'the same way' : 'the opposite way'
     return {
       l,
-      rank: half === l.regulator ? 0 : 1,
-      why: `In ${ko(half)} ${symbol(l.regulator)} changed by ${r} and ${symbol(l.target)} by ${t}: half as much, ${way}. That is what one ${l.kind} link passes on, and no other gene that moved can account for it.`,
+      rank: !alone(half) ? 2 : half === l.regulator ? 0 : 1,
+      why: `In ${ko(half)} ${symbol(l.regulator)} changed by ${r} and ${symbol(l.target)} by ${t}: half as much, ${way}. That is what one ${l.kind} link passes on, and ${
+        alone(half)
+          ? 'no other gene moved by the right amount to account for it.'
+          : 'although another gene moved by as much here, only this link fits all your experiments.'
+      }`,
     }
   })
   explained.sort((a, b) => a.rank - b.rank)

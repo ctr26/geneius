@@ -48,7 +48,10 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => {
   /** Change the map. Once the puzzle is won the map is final. */
   const edit = (change: (puzzle: Puzzle) => Puzzle) => {
     const { puzzle, win } = get()
-    if (puzzle && !win) set({ puzzle: change(puzzle), lastWrong: null })
+    if (!puzzle || win) return
+    const next = change(puzzle)
+    // A change that does nothing leaves the last check and the last step standing.
+    if (next !== puzzle) set({ puzzle: next, lastWrong: null, deduction: null })
   }
   return {
     puzzle: null,
@@ -59,13 +62,13 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => {
     leave: () => set({ puzzle: null, lastWrong: null, win: null, deduction: null }),
     knockOut: (geneId) => {
       const { puzzle } = get()
-      if (puzzle) set({ puzzle: runKnockout(puzzle, geneId) })
+      if (puzzle) set({ puzzle: runKnockout(puzzle, geneId), deduction: null })
     },
     deduction: null,
     link: (link) => edit((p) => addLink(p, link)),
     cross: (pair) => edit((p) => ruleOut(p, pair)),
     erase: (pair) => edit((p) => clearPair(p, pair)),
-    clearLinks: () => edit((p) => ({ ...p, links: p.hints })),
+    clearLinks: () => edit((p) => (p.links.length === p.hints.length ? p : { ...p, links: p.hints })),
     hint: (analysis) => {
       const { puzzle, win } = get()
       if (!puzzle || win) return

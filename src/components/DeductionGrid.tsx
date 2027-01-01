@@ -47,7 +47,7 @@ export function DeductionGrid({ puzzle, locked, selected, onLink, onCross, onEra
         </div>
       )}
       <div className="table-scroll">
-        <table className="deduction" aria-label="notebook">
+        <table className="deduction" aria-label="links grid">
           <thead>
             <tr>
               <th className="corner">

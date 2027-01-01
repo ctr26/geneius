@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { PathwayGraph } from '../data/types'
 import { usePuzzleStore } from './puzzleStore'
+import { analyse } from '../engine/identify'
 
 const edge = { confidence: 1, evidence: [], weight: 1 }
 const pathway: PathwayGraph = {
@@ -43,8 +44,8 @@ describe('puzzleStore', () => {
     store().check()
     store().knockOut('B')
     store().clearLinks()
-    store().hint()
-    store().unlink(ab)
+    store().hint(analyse(['A', 'B', 'C'], store().puzzle!.readings, 2))
+    store().erase(ab)
     expect(store().puzzle!.links).toHaveLength(2)
     expect(store().puzzle!.knockouts).toEqual(['A', 'B'])
     expect(store().check()).toEqual({ spent: 1, stars: 3 })
@@ -58,11 +59,21 @@ describe('puzzleStore', () => {
     expect(store().puzzle!.knockouts).toEqual(['A'])
   })
 
-  it('clearing links keeps the ones given as hints', () => {
-    store().hint()
-    store().link(bc)
+  it('a step before any knockout is advice, and free', () => {
+    store().hint(analyse(['A', 'B', 'C'], {}, 2))
+    expect(store().deduction!.type).toBe('experiment')
+    expect(store().puzzle!.hintsUsed).toBe(0)
+  })
+
+  it('a step draws a proved link, which clearing keeps', () => {
+    store().knockOut('A')
+    store().hint(analyse(['A', 'B', 'C'], store().puzzle!.readings, 2))
+    expect(store().deduction!.type).toBe('link')
+    expect(store().puzzle!.hintsUsed).toBe(1)
+    const given = store().puzzle!.links
+    expect(given).toHaveLength(1)
     store().clearLinks()
-    expect(store().puzzle!.links).toEqual([ab])
+    expect(store().puzzle!.links).toEqual(given)
   })
 
   it('starting again forgets everything', () => {

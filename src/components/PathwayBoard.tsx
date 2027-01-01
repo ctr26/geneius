@@ -26,11 +26,12 @@ const baseStylesheet: StyleRule[] = [
       label: 'data(label)',
       'text-valign': 'center',
       'text-halign': 'center',
-      'background-color': '#f4f3ec',
+      'background-color': '#ffffff',
       'border-width': 1,
-      'border-color': '#6b6375',
-      color: '#08060d',
-      'font-size': 14,
+      'border-color': '#9aa5b4',
+      color: '#1b2330',
+      'font-style': 'italic',
+      'font-size': 13,
       shape: 'round-rectangle',
       width: 'label',
       height: 32,
@@ -43,8 +44,8 @@ const baseStylesheet: StyleRule[] = [
       'curve-style': 'bezier',
       'target-arrow-shape': 'triangle',
       width: 2,
-      'line-color': '#8b8496',
-      'target-arrow-color': '#8b8496',
+      'line-color': '#1b2330',
+      'target-arrow-color': '#1b2330',
     },
   },
   {
@@ -96,7 +97,7 @@ export function PathwayBoard({ puzzle, solved, selected, profile, onGeneTap }: P
     if (selected) {
       extras.push({
         selector: `node[id = "${selected}"]`,
-        style: { 'background-color': '#aa3bff', color: '#ffffff' },
+        style: { 'background-color': '#fde725', 'border-color': '#1b2330' },
       })
     }
     return [...baseStylesheet, ...extras]

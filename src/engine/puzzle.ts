@@ -2,6 +2,11 @@ import type { PathwayGraph } from '../data/types'
 import { knockout, readingMatches, type Link, type Profile } from './expression'
 import { hashSeed, mulberry32, shuffled } from './rng'
 
+export interface Pair {
+  regulator: string
+  target: string
+}
+
 export interface Puzzle {
   pathway: PathwayGraph
   /** Display order, shuffled because the data lists genes in cascade order. */
@@ -14,6 +19,10 @@ export interface Puzzle {
   readings: Record<string, Profile>
   /** Links given as hints. They are right, so they stay on the map. */
   hints: Link[]
+  /** Pairs the player has crossed out: "this gene does not act on that one". */
+  ruledOut: Pair[]
+  /** Deductions the player asked to be shown. */
+  hintsUsed: number
   wrongChecks: number
 }
 
@@ -26,6 +35,8 @@ export function generatePuzzle(pathway: PathwayGraph): Puzzle {
     knockouts: [],
     readings: {},
     hints: [],
+    ruledOut: [],
+    hintsUsed: 0,
     wrongChecks: 0,
   }
 }
@@ -34,7 +45,7 @@ export function linkCount(puzzle: Puzzle): number {
   return puzzle.pathway.edges.length
 }
 
-export function samePair(a: Link, b: Link): boolean {
+export function samePair(a: Pair, b: Pair): boolean {
   return a.regulator === b.regulator && a.target === b.target
 }
 
@@ -42,7 +53,7 @@ export function sameLink(a: Link, b: Link): boolean {
   return samePair(a, b) && a.kind === b.kind
 }
 
-export function isHint(puzzle: Puzzle, link: Link): boolean {
+export function isHint(puzzle: Puzzle, link: Pair): boolean {
   return puzzle.hints.some((h) => samePair(h, link))
 }
 
@@ -54,10 +65,35 @@ export function addLink(puzzle: Puzzle, link: Link): Puzzle {
   return {
     ...puzzle,
     links: [...puzzle.links.filter((l) => !samePair(l, link)), { regulator, target, kind }],
+    ruledOut: puzzle.ruledOut.filter((p) => !samePair(p, link)),
   }
 }
 
-export function removeLink(puzzle: Puzzle, link: Link): Puzzle {
+export function isRuledOut(puzzle: Puzzle, pair: Pair): boolean {
+  return puzzle.ruledOut.some((p) => samePair(p, pair))
+}
+
+/** Cross a pair out. A link the player drew there goes; a hinted link stays. */
+export function ruleOut(puzzle: Puzzle, pair: Pair): Puzzle {
+  if (pair.regulator === pair.target || isHint(puzzle, pair) || isRuledOut(puzzle, pair)) {
+    return puzzle
+  }
+  return {
+    ...puzzle,
+    links: puzzle.links.filter((l) => !samePair(l, pair)),
+    ruledOut: [...puzzle.ruledOut, { regulator: pair.regulator, target: pair.target }],
+  }
+}
+
+/** Leave a pair blank again: no link and no cross. */
+export function clearPair(puzzle: Puzzle, pair: Pair): Puzzle {
+  return {
+    ...removeLink(puzzle, pair),
+    ruledOut: puzzle.ruledOut.filter((p) => !samePair(p, pair)),
+  }
+}
+
+export function removeLink(puzzle: Puzzle, link: Pair): Puzzle {
   if (isHint(puzzle, link)) return puzzle
   return { ...puzzle, links: puzzle.links.filter((l) => !samePair(l, link)) }
 }
@@ -74,12 +110,20 @@ export function runKnockout(puzzle: Puzzle, geneId: string): Puzzle {
   }
 }
 
-/** Draw one correct link that the player's map lacks. */
-export function giveHint(puzzle: Puzzle): Puzzle {
-  const missing = puzzle.pathway.edges.find((e) => !puzzle.links.some((l) => sameLink(l, e)))
-  if (!missing) return puzzle
-  const next = addLink(puzzle, missing)
-  return { ...next, hints: [...next.hints, next.links[next.links.length - 1]!] }
+/** Put a link that has been proved on the map for good. Costs one experiment. */
+export function giveLink(puzzle: Puzzle, link: Link): Puzzle {
+  if (isHint(puzzle, link)) return puzzle
+  const next = addLink(puzzle, link)
+  return {
+    ...next,
+    hints: [...next.hints, next.links[next.links.length - 1]!],
+    hintsUsed: next.hintsUsed + 1,
+  }
+}
+
+/** Cross out pairs that have been proved empty. Costs one experiment. */
+export function giveRuleOuts(puzzle: Puzzle, pairs: Pair[]): Puzzle {
+  return { ...pairs.reduce(ruleOut, puzzle), hintsUsed: puzzle.hintsUsed + 1 }
 }
 
 /** How many of the player's links are in the real pathway. */
@@ -116,7 +160,7 @@ export function fitToData(puzzle: Puzzle): Fit {
 
 /** Knockouts, hints and wrong checks all cost the same. */
 export function spent(puzzle: Puzzle): number {
-  return puzzle.knockouts.length + puzzle.hints.length + puzzle.wrongChecks
+  return puzzle.knockouts.length + puzzle.hintsUsed + puzzle.wrongChecks
 }
 
 /** Experiments allowed for three stars. Imported pathways have no tuned value. */

@@ -3,53 +3,127 @@ import { knockout, LINK_STRENGTH, readingMatches, type Link, type Profile } from
 /** Below this many candidates, each one is simulated to make the count exact. */
 const SIMULATE_BELOW = 500
 
+export type Verdict = 'certain' | 'possible' | 'impossible'
+
+export interface Analysis {
+  /** Maps with exactly `linkCount` links that agree with every reading so far. */
+  maps: number
+  /** Whether every, some or none of those maps contain the link. */
+  verdict: (link: Link) => Verdict
+}
+
+const key = (l: Link) => `${l.regulator}>${l.target}:${l.kind}`
+
 /**
- * How many maps with exactly `linkCount` links agree with every reading so far?
+ * Which maps with exactly `linkCount` links agree with every reading so far?
  *
- * One means the data proves the answer, so a careful player never has to guess.
- * A gene's change depends only on its own regulators, so each gene is solved
- * separately and the counts are combined by number of links. Readings are
+ * One map means the data proves the answer, so a careful player never has to
+ * guess. A gene's change depends only on its own regulators, so each gene is
+ * solved separately and the counts are combined by number of links. Readings are
  * rounded, which lets a few false maps through; once few are left, those are
  * weeded out by comparing what they predict with the readings.
  *
  * `readings` maps each knocked-out gene to the profile it produced.
  */
+export function analyse(
+  geneIds: string[],
+  readings: Record<string, Profile>,
+  linkCount: number,
+): Analysis {
+  const n = geneIds.length
+  if (Object.keys(readings).length === 0) {
+    // No data rules nothing out: choose the linked pairs, then a kind for each.
+    let maps = 2 ** linkCount
+    for (let i = 0; i < linkCount; i++) maps = (maps * (n * (n - 1) - i)) / (i + 1)
+    return { maps: Math.round(maps), verdict: () => 'possible' }
+  }
+  const zeros = () => new Array<number>(linkCount + 1).fill(0)
+  // sizes[i][k]: regulator sets of k links that explain gene i.
+  // withLink[i][link][k]: those of them that contain the link.
+  const sizes = geneIds.map(zeros)
+  const withLink = geneIds.map(() => new Map<string, number[]>())
+  geneIds.forEach((id, i) => {
+    visitRegulatorSets(id, geneIds, readings, linkCount, (links) => {
+      sizes[i]![links.length]!++
+      for (const l of links) {
+        const k = key(l)
+        if (!withLink[i]!.has(k)) withLink[i]!.set(k, zeros())
+        withLink[i]!.get(k)![links.length]!++
+      }
+    })
+  })
+  const convolve = (a: number[], b: number[]) => {
+    const out = zeros()
+    for (let x = 0; x <= linkCount; x++) {
+      if (a[x] === 0) continue
+      for (let y = 0; x + y <= linkCount; y++) out[x + y]! += a[x]! * b[y]!
+    }
+    return out
+  }
+  const one = zeros()
+  one[0] = 1
+  // before[i]: ways for genes 0..i-1 to take each number of links; after[i]: genes i..n-1.
+  const before = [one]
+  for (let i = 0; i < n; i++) before.push(convolve(before[i]!, sizes[i]!))
+  const after: number[][] = new Array<number[]>(n + 1)
+  after[n] = one
+  for (let i = n - 1; i >= 0; i--) after[i] = convolve(sizes[i]!, after[i + 1]!)
+  const total = after[0]![linkCount]!
+
+  if (total > 0 && total < SIMULATE_BELOW) {
+    const sets = geneIds.map((id) => {
+      const found: Link[][] = []
+      visitRegulatorSets(id, geneIds, readings, linkCount, (links) => found.push([...links]))
+      return found
+    })
+    const seen = new Map<string, number>()
+    let exact = 0
+    const combine = (i: number, links: Link[]) => {
+      if (i === n) {
+        if (!explains(geneIds, links, readings)) return
+        exact++
+        for (const l of links) seen.set(key(l), (seen.get(key(l)) ?? 0) + 1)
+        return
+      }
+      for (const set of sets[i]!) {
+        const left = linkCount - links.length - set.length
+        if (left >= 0 && after[i + 1]![left]! > 0) combine(i + 1, [...links, ...set])
+      }
+    }
+    combine(0, [])
+    return {
+      maps: exact,
+      verdict: (link) => {
+        const count = seen.get(key(link)) ?? 0
+        return count === 0 ? 'impossible' : count === exact ? 'certain' : 'possible'
+      },
+    }
+  }
+
+  const index = new Map(geneIds.map((id, i) => [id, i]))
+  return {
+    maps: total,
+    verdict: (link) => {
+      const i = index.get(link.target)!
+      const others = convolve(before[i]!, after[i + 1]!)
+      const having = withLink[i]!.get(key(link)) ?? zeros()
+      let yes = 0
+      let no = 0
+      for (let k = 0; k <= linkCount; k++) {
+        yes += having[k]! * others[linkCount - k]!
+        no += (sizes[i]![k]! - having[k]!) * others[linkCount - k]!
+      }
+      return yes === 0 ? 'impossible' : no === 0 ? 'certain' : 'possible'
+    },
+  }
+}
+
 export function countPossibleMaps(
   geneIds: string[],
   readings: Record<string, Profile>,
   linkCount: number,
 ): number {
-  // ways[i][n]: ways for genes i, i+1, … to take n links between them.
-  const ways: number[][] = [...geneIds, ''].map(() => new Array<number>(linkCount + 1).fill(0))
-  ways[geneIds.length]![0] = 1
-  for (let i = geneIds.length - 1; i >= 0; i--) {
-    const sizes = new Array<number>(linkCount + 1).fill(0)
-    visitRegulatorSets(geneIds[i]!, geneIds, readings, linkCount, (links) => sizes[links.length]!++)
-    for (let n = 0; n <= linkCount; n++) {
-      for (let k = 0; k <= n; k++) ways[i]![n]! += sizes[k]! * ways[i + 1]![n - k]!
-    }
-  }
-  const total = ways[0]![linkCount]!
-  if (total >= SIMULATE_BELOW) return total
-
-  const sets = geneIds.map((id) => {
-    const found: Link[][] = []
-    visitRegulatorSets(id, geneIds, readings, linkCount, (links) => found.push([...links]))
-    return found
-  })
-  let exact = 0
-  const combine = (i: number, links: Link[]) => {
-    if (i === geneIds.length) {
-      if (explains(geneIds, links, readings)) exact++
-      return
-    }
-    for (const set of sets[i]!) {
-      const left = linkCount - links.length - set.length
-      if (left >= 0 && ways[i + 1]![left]! > 0) combine(i + 1, [...links, ...set])
-    }
-  }
-  if (total > 0) combine(0, [])
-  return exact
+  return analyse(geneIds, readings, linkCount).maps
 }
 
 function explains(geneIds: string[], links: Link[], readings: Record<string, Profile>): boolean {

@@ -8,6 +8,7 @@
       "description": "Textbook receptor-tyrosine-kinase → small-GTPase → kinase-cascade pathway. Growth-factor binding propagates a phosphorylation chain to ERK, which enters the nucleus and drives transcription.",
       "source": "hand-curated",
       "difficulty": 1,
+      "par": 4,
       "genes": [
         { "id": "EGF", "symbol": "EGF", "label": "Epidermal growth factor" },
         { "id": "EGFR", "symbol": "EGFR", "label": "EGF receptor" },
@@ -33,7 +34,8 @@
       "name": "p53 tumor-suppressor response",
       "description": "DNA damage activates ATM, which stabilises p53 by phosphorylation; p53 drives p21 (cell-cycle arrest) and BAX (apoptosis), while inducing its own negative regulator MDM2.",
       "source": "hand-curated",
-      "difficulty": 2,
+      "difficulty": 5,
+      "par": 5,
       "genes": [
         { "id": "ATM",  "symbol": "ATM",  "label": "Ataxia-telangiectasia mutated" },
         { "id": "TP53", "symbol": "TP53", "label": "Tumor protein p53" },
@@ -56,7 +58,8 @@
       "name": "Intrinsic (mitochondrial) apoptosis",
       "description": "Pro-apoptotic BAX/BAK permeabilise mitochondria, releasing cytochrome c. BCL2 inhibits BAX/BAK. Cytochrome c assembles the apoptosome with APAF1, activating caspase-9, which cleaves caspase-3 to execute the cell.",
       "source": "hand-curated",
-      "difficulty": 3,
+      "difficulty": 4,
+      "par": 4,
       "genes": [
         { "id": "BCL2", "symbol": "BCL2", "label": "Anti-apoptotic BCL2" },
         { "id": "BAX",  "symbol": "BAX",  "label": "Pro-apoptotic BAX" },
@@ -81,7 +84,8 @@
       "name": "Canonical Wnt / β-catenin signaling",
       "description": "Wnt binding to Frizzled inhibits the destruction complex (via DVL → GSK3β inhibition); β-catenin accumulates, enters the nucleus, partners with TCF/LEF, and turns on target genes including MYC and CCND1.",
       "source": "hand-curated",
-      "difficulty": 4,
+      "difficulty": 2,
+      "par": 4,
       "genes": [
         { "id": "WNT3A", "symbol": "Wnt3a", "label": "Wnt ligand" },
         { "id": "FZD1",  "symbol": "Fzd1",  "label": "Frizzled-1 receptor" },
@@ -107,9 +111,10 @@
       "name": "TLR4 → NF-κB innate immune signaling",
       "description": "Bacterial LPS engages TLR4; MyD88 / IRAK / TRAF6 / TAK1 activate the IKK complex; IKK phosphorylates IκBα, releasing NF-κB (p65/p50) to drive cytokine transcription (TNFα, IL-6).",
       "source": "hand-curated",
-      "difficulty": 5,
+      "difficulty": 4,
+      "par": 4,
       "genes": [
-        { "id": "LPS",    "symbol": "LPS",    "label": "Bacterial lipopolysaccharide" },
+        { "id": "LPS",    "symbol": "LPS",    "label": "Bacterial lipopolysaccharide", "notAGene": true },
         { "id": "TLR4",   "symbol": "TLR4",   "label": "Toll-like receptor 4" },
         { "id": "MYD88",  "symbol": "MyD88",  "label": "Myeloid differentiation 88" },
         { "id": "IRAK4",  "symbol": "IRAK4",  "label": "IL-1R associated kinase 4" },
@@ -139,7 +144,8 @@
       "name": "Insulin → PI3K-AKT signaling",
       "description": "Insulin engages the insulin receptor (INSR), which phosphorylates IRS1; IRS1 recruits PI3K (PIK3CA) and activates AKT1. AKT1 drives mTORC1-mediated protein synthesis and shuts off GSK3β, allowing glycogen synthesis to proceed.",
       "source": "hand-curated",
-      "difficulty": 2,
+      "difficulty": 1,
+      "par": 4,
       "genes": [
         { "id": "INS",    "symbol": "INS",   "label": "Insulin ligand" },
         { "id": "INSR",   "symbol": "INSR",  "label": "Insulin receptor" },
@@ -164,6 +170,7 @@
       "description": "PTCH1 normally inhibits SMO. Sonic hedgehog (SHH) binds PTCH1, relieving that inhibition; SMO then activates the GLI1 transcription factor, which drives MYC and CCND1. SUFU sequesters GLI1 in the absence of signal.",
       "source": "hand-curated",
       "difficulty": 3,
+      "par": 4,
       "genes": [
         { "id": "SHH",   "symbol": "SHH",   "label": "Sonic hedgehog ligand" },
         { "id": "PTCH1", "symbol": "PTCH1", "label": "Patched 1 receptor" },
@@ -187,12 +194,13 @@
       "name": "Notch signaling",
       "description": "Delta-like ligand (DLL1) on a neighbouring cell binds NOTCH1, triggering γ-secretase cleavage of the Notch intracellular domain (NICD). NICD partners with RBPJ (CSL) to drive HES1, which suppresses proneural genes such as ASCL1.",
       "source": "hand-curated",
-      "difficulty": 3,
+      "difficulty": 2,
+      "par": 3,
       "genes": [
         { "id": "DLL1",   "symbol": "DLL1",   "label": "Delta-like ligand 1" },
         { "id": "NOTCH1", "symbol": "NOTCH1", "label": "Notch receptor 1" },
-        { "id": "NICD",   "symbol": "NICD",   "label": "Notch intracellular domain (cleaved)" },
-        { "id": "RBPJ",   "symbol": "RBPJ",   "label": "Recombining binding protein (CSL)" },
+        { "id": "NICD",   "symbol": "NICD",   "label": "Notch intracellular domain (cleaved)", "notAGene": true },
+        { "id": "RBPJ",   "symbol": "RBPJ",   "label": "Recombination signal binding protein (CSL)" },
         { "id": "HES1",   "symbol": "HES1",   "label": "Hairy/enhancer of split 1" },
         { "id": "ASCL1",  "symbol": "ASCL1",  "label": "Achaete-scute family bHLH (proneural)" }
       ],
@@ -207,11 +215,12 @@
     {
       "id": "hif1a-hypoxia",
       "name": "HIF1α hypoxia response",
-      "description": "Under normoxia, prolyl hydroxylase EGLN1 hydroxylates HIF1α so that VHL targets it for degradation. Hypoxia stalls EGLN1, HIF1α accumulates, and drives VEGFA (angiogenesis), SLC2A1/GLUT1 (glucose import) and EPO (erythropoiesis).",
+      "description": "Under normoxia, prolyl hydroxylase PHD2 (EGLN1) hydroxylates HIF1α so that VHL targets it for degradation. Hypoxia stalls PHD2, HIF1α accumulates, and drives VEGFA (angiogenesis), SLC2A1/GLUT1 (glucose import) and EPO (erythropoiesis).",
       "source": "hand-curated",
-      "difficulty": 4,
+      "difficulty": 3,
+      "par": 4,
       "genes": [
-        { "id": "O2",     "symbol": "O₂",    "label": "Molecular oxygen" },
+        { "id": "O2",     "symbol": "O₂",    "label": "Molecular oxygen", "notAGene": true },
         { "id": "EGLN1",  "symbol": "PHD2",  "label": "Prolyl hydroxylase domain 2" },
         { "id": "VHL",    "symbol": "VHL",   "label": "Von Hippel-Lindau E3 ligase" },
         { "id": "HIF1A",  "symbol": "HIF1α", "label": "Hypoxia-inducible factor 1 α" },
@@ -233,7 +242,8 @@
       "name": "JAK-STAT (IL-6) signaling",
       "description": "Interleukin-6 binds IL6R, activating receptor-associated JAK1 kinase. JAK1 phosphorylates STAT3, which dimerises and drives acute-phase genes SAA1 and CRP, plus its own negative feedback through SOCS3 (which inhibits JAK1).",
       "source": "hand-curated",
-      "difficulty": 4,
+      "difficulty": 5,
+      "par": 5,
       "genes": [
         { "id": "IL6",   "symbol": "IL-6",  "label": "Interleukin 6 ligand" },
         { "id": "IL6R",  "symbol": "IL6R",  "label": "IL-6 receptor" },

@@ -1,193 +1,74 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import type { PathwayGraph } from '../data/types'
 import { usePuzzleStore } from './puzzleStore'
 
+const edge = { confidence: 1, evidence: [], weight: 1 }
 const pathway: PathwayGraph = {
-  id: 'tiny',
-  name: 'Tiny',
-  description: 'd',
-  source: 'hand-curated',
-  difficulty: 1,
-  genes: [
-    { id: 'A', symbol: 'A', label: 'A' },
-    { id: 'B', symbol: 'B', label: 'B' },
-    { id: 'C', symbol: 'C', label: 'C' },
-  ],
+  id: 'tiny', name: 'Tiny', description: '', source: 'hand-curated', difficulty: 1, par: 1,
+  genes: ['A', 'B', 'C'].map((id) => ({ id, symbol: id, label: id })),
   edges: [
-    { id: 'e1', regulator: 'A', target: 'B', kind: 'activating', confidence: 0.9, evidence: [], weight: 1 },
-    { id: 'e2', regulator: 'B', target: 'C', kind: 'activating', confidence: 0.9, evidence: [], weight: 1 },
+    { ...edge, id: 'e1', regulator: 'A', target: 'B', kind: 'activating' },
+    { ...edge, id: 'e2', regulator: 'B', target: 'C', kind: 'activating' },
   ],
 }
+const ab = { regulator: 'A', target: 'B', kind: 'activating' } as const
+const bc = { regulator: 'B', target: 'C', kind: 'activating' } as const
+const store = () => usePuzzleStore.getState()
 
 describe('puzzleStore', () => {
-  beforeEach(() => {
-    usePuzzleStore.setState({
-      puzzle: null,
-      lastCheck: null,
-      startedAt: null,
-      lastScore: null,
-      perturbation: null,
-    })
+  beforeEach(() => store().start(pathway))
+
+  it('knocks out, links and wins with three stars', () => {
+    store().knockOut('A')
+    store().link(ab)
+    store().link(bc)
+    expect(store().check()).toEqual({ spent: 1, stars: 3 })
   })
 
-  afterEach(() => {
-    vi.useRealTimers()
+  it('a wrong check costs one, and repeating it is free until the map changes', () => {
+    store().link(ab)
+    store().link({ ...bc, kind: 'inhibitory' })
+    expect(store().check()).toBeNull()
+    expect(store().lastWrong).toBe(1)
+    store().check()
+    expect(store().puzzle!.wrongChecks).toBe(1)
+    store().link({ regulator: 'C', target: 'B', kind: 'activating' })
+    expect(store().lastWrong).toBeNull()
   })
 
-  it('starts a puzzle from a pathway', () => {
-    usePuzzleStore.getState().start(pathway)
-    const p = usePuzzleStore.getState().puzzle
-    expect(p).not.toBeNull()
-    expect(p!.hiddenEdges.length).toBeGreaterThan(0)
+  it('freezes the map and the result after a win, but not the experiments', () => {
+    store().knockOut('A')
+    store().link(ab)
+    store().link(bc)
+    store().check()
+    store().knockOut('B')
+    store().clearLinks()
+    store().hint()
+    store().unlink(ab)
+    expect(store().puzzle!.links).toHaveLength(2)
+    expect(store().puzzle!.knockouts).toEqual(['A', 'B'])
+    expect(store().check()).toEqual({ spent: 1, stars: 3 })
   })
 
-  it('place + check flow reaches solved=true', () => {
-    const store = usePuzzleStore.getState()
-    store.start(pathway)
-    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
-    for (const h of hidden) {
-      const res = usePuzzleStore.getState().place({
-        regulator: h.regulator,
-        target: h.target,
-        kind: h.kind,
-      })
-      expect(res.ok).toBe(true)
-    }
-    const result = usePuzzleStore.getState().check()
-    expect(result.solved).toBe(true)
+  it('clearing links keeps the data', () => {
+    store().knockOut('A')
+    store().link(ab)
+    store().clearLinks()
+    expect(store().puzzle!.links).toEqual([])
+    expect(store().puzzle!.knockouts).toEqual(['A'])
   })
 
-  it('reports an error when placing without an active puzzle', () => {
-    const res = usePuzzleStore
-      .getState()
-      .place({ regulator: 'A', target: 'B', kind: 'activating' })
-    expect(res.ok).toBe(false)
-    if (!res.ok) expect(res.error).toMatch(/No active puzzle/)
+  it('clearing links keeps the ones given as hints', () => {
+    store().hint()
+    store().link(bc)
+    store().clearLinks()
+    expect(store().puzzle!.links).toEqual([ab])
   })
 
-  it('reset clears placements', () => {
-    const store = usePuzzleStore.getState()
-    store.start(pathway)
-    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges[0]!
-    store.place({ regulator: hidden.regulator, target: hidden.target, kind: hidden.kind })
-    expect(usePuzzleStore.getState().puzzle!.placements).toHaveLength(1)
-    usePuzzleStore.getState().reset()
-    expect(usePuzzleStore.getState().puzzle!.placements).toHaveLength(0)
-  })
-
-  it('start records the wall-clock timestamp and clears lastScore', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-14T00:00:00Z'))
-    usePuzzleStore.setState({ lastScore: 999 })
-    usePuzzleStore.getState().start(pathway)
-    const startedAt = usePuzzleStore.getState().startedAt
-    expect(startedAt).toBe(Date.parse('2026-05-14T00:00:00Z'))
-    expect(usePuzzleStore.getState().lastScore).toBeNull()
-  })
-
-  it('check computes lastScore from correct, hintsUsed and elapsed', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-14T00:00:00Z'))
-    usePuzzleStore.getState().start(pathway)
-    // Advance 30 seconds — time penalty = 3.
-    vi.setSystemTime(new Date('2026-05-14T00:00:30Z'))
-    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
-    for (const h of hidden) {
-      usePuzzleStore
-        .getState()
-        .place({ regulator: h.regulator, target: h.target, kind: h.kind })
-    }
-    usePuzzleStore.getState().check()
-    // correct = hidden.length × 100 − timePenalty(3) − hintPenalty(0)
-    expect(usePuzzleStore.getState().lastScore).toBe(hidden.length * 100 - 3)
-  })
-
-  it('hint reveals the next hidden edge and bumps hintsUsed', () => {
-    usePuzzleStore.getState().start(pathway)
-    const before = usePuzzleStore.getState().puzzle!
-    const res = usePuzzleStore.getState().hint()
-    expect(res.ok).toBe(true)
-    const after = usePuzzleStore.getState().puzzle!
-    expect(after.revealedHints).toHaveLength(1)
-    expect(after.revealedHints[0]).toEqual(before.hiddenEdges[0])
-    expect(after.hintsUsed).toBe(1)
-  })
-
-  it('hint errors when no puzzle is active', () => {
-    const res = usePuzzleStore.getState().hint()
-    expect(res.ok).toBe(false)
-    if (!res.ok) expect(res.error).toMatch(/No active puzzle/)
-  })
-
-  it('hint errors when all hidden edges are revealed', () => {
-    usePuzzleStore.getState().start(pathway)
-    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
-    for (let i = 0; i < hidden.length; i++) {
-      const r = usePuzzleStore.getState().hint()
-      expect(r.ok).toBe(true)
-    }
-    const exhausted = usePuzzleStore.getState().hint()
-    expect(exhausted.ok).toBe(false)
-    if (!exhausted.ok) expect(exhausted.error).toMatch(/No more hints/)
-  })
-
-  it('perturb stores deltas for the given edge id', () => {
-    usePuzzleStore.getState().start(pathway)
-    // Pathway has edges e1 (A→B activating) and e2 (B→C activating). Cutting
-    // e1 perturbs B (-1.5) and C (-0.9).
-    usePuzzleStore.getState().perturb('e1')
-    const p = usePuzzleStore.getState().perturbation
-    expect(p).not.toBeNull()
-    expect(p!.sourceEdgeId).toBe('e1')
-    expect(p!.deltas.B).toBeCloseTo(-1.5, 10)
-    expect(p!.deltas.C).toBeCloseTo(-0.9, 10)
-    expect(p!.deltas.A).toBe(0)
-  })
-
-  it('perturb replaces (does not stack) the previous perturbation', () => {
-    usePuzzleStore.getState().start(pathway)
-    usePuzzleStore.getState().perturb('e1')
-    usePuzzleStore.getState().perturb('e2')
-    const p = usePuzzleStore.getState().perturbation
-    expect(p!.sourceEdgeId).toBe('e2')
-    // Cutting e2 (B→C) perturbs only C; B should be back to 0.
-    expect(p!.deltas.C).toBeCloseTo(-1.5, 10)
-    expect(p!.deltas.B).toBe(0)
-  })
-
-  it('resetPerturbation clears the slice', () => {
-    usePuzzleStore.getState().start(pathway)
-    usePuzzleStore.getState().perturb('e1')
-    expect(usePuzzleStore.getState().perturbation).not.toBeNull()
-    usePuzzleStore.getState().resetPerturbation()
-    expect(usePuzzleStore.getState().perturbation).toBeNull()
-  })
-
-  it('reset also clears the perturbation', () => {
-    usePuzzleStore.getState().start(pathway)
-    usePuzzleStore.getState().perturb('e1')
-    usePuzzleStore.getState().reset()
-    expect(usePuzzleStore.getState().perturbation).toBeNull()
-  })
-
-  it('perturb is a no-op when no puzzle is active', () => {
-    usePuzzleStore.getState().perturb('e1')
-    expect(usePuzzleStore.getState().perturbation).toBeNull()
-  })
-
-  it('hint penalty reduces the final score', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-14T00:00:00Z'))
-    usePuzzleStore.getState().start(pathway)
-    usePuzzleStore.getState().hint()
-    const hidden = usePuzzleStore.getState().puzzle!.hiddenEdges
-    for (const h of hidden) {
-      usePuzzleStore
-        .getState()
-        .place({ regulator: h.regulator, target: h.target, kind: h.kind })
-    }
-    usePuzzleStore.getState().check()
-    // correct = hidden.length × 100 − 25 (one hint)
-    expect(usePuzzleStore.getState().lastScore).toBe(hidden.length * 100 - 25)
+  it('starting again forgets everything', () => {
+    store().knockOut('A')
+    store().start(pathway)
+    expect(store().puzzle!.knockouts).toEqual([])
+    expect(store().win).toBeNull()
   })
 })

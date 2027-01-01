@@ -1,155 +1,131 @@
-import type { Edge, EdgeKind, PathwayGraph } from '../data/types'
-import { mulberry32, shuffled } from './rng'
-
-export interface EdgeCandidate {
-  regulator: string
-  target: string
-  kind: EdgeKind
-}
-
-export interface PlacedEdge extends EdgeCandidate {
-  /** Stable id assigned at placement so the UI can address it. */
-  placementId: string
-}
+import type { PathwayGraph } from '../data/types'
+import { knockout, readingMatches, type Link, type Profile } from './expression'
+import { hashSeed, mulberry32, shuffled } from './rng'
 
 export interface Puzzle {
   pathway: PathwayGraph
-  seed: number
-  /** Edges left on the board as scaffolding. */
-  keptEdges: Edge[]
-  /** Ground-truth edges the player must rediscover. Hidden from rendering. */
-  hiddenEdges: Edge[]
-  /** Edges placed so far by the player. */
-  placements: PlacedEdge[]
-  /** Hidden edges revealed to the player via the hint mechanic. */
-  revealedHints: Edge[]
-  /** Number of hints consumed so far (mirrors `revealedHints.length`). */
-  hintsUsed: number
+  /** Display order, shuffled because the data lists genes in cascade order. */
+  geneOrder: string[]
+  /** The player's map. */
+  links: Link[]
+  /** Genes knocked out so far, in order. */
+  knockouts: string[]
+  /** What each knockout did to every gene. */
+  readings: Record<string, Profile>
+  /** Links given as hints. They are right, so they stay on the map. */
+  hints: Link[]
+  wrongChecks: number
 }
 
-export interface GenerateOptions {
-  /** 1-based difficulty; controls how many edges are hidden. */
-  difficulty: number
-  /** Seed for reproducible puzzles. Defaults to the pathway id hash. */
-  seed?: number
-}
-
-export interface CheckResult {
-  solved: boolean
-  /** Hidden edges the player has not yet matched. */
-  missing: Edge[]
-  /** Player placements that do not match any hidden edge. */
-  wrong: PlacedEdge[]
-  /** Player placements that correctly match hidden edges. */
-  correct: PlacedEdge[]
-}
-
-export function hashSeed(input: string): number {
-  let h = 2166136261 >>> 0
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
-
-function edgesToHide(totalEdges: number, difficulty: number): number {
-  if (totalEdges < 2) return 0
-  const clamped = Math.max(1, Math.min(5, Math.floor(difficulty)))
-  // Level 1 → hide 1; level 5 → hide up to half (rounded up).
-  const cap = Math.max(1, Math.ceil(totalEdges / 2))
-  return Math.min(cap, clamped)
-}
-
-export function generatePuzzle(pathway: PathwayGraph, opts: GenerateOptions): Puzzle {
-  if (pathway.edges.length === 0) {
-    throw new Error(`Pathway ${pathway.id} has no edges; cannot generate puzzle`)
-  }
-  const seed = opts.seed ?? hashSeed(`${pathway.id}:${opts.difficulty}`)
-  const rng = mulberry32(seed)
-  const toHide = edgesToHide(pathway.edges.length, opts.difficulty)
-  const ordered = shuffled(pathway.edges, rng)
-  const hiddenEdges = ordered.slice(0, toHide)
-  const hiddenIds = new Set(hiddenEdges.map((e) => e.id))
-  const keptEdges = pathway.edges.filter((e) => !hiddenIds.has(e.id))
+export function generatePuzzle(pathway: PathwayGraph): Puzzle {
+  const ids = pathway.genes.map((g) => g.id)
   return {
     pathway,
-    seed,
-    keptEdges,
-    hiddenEdges,
-    placements: [],
-    revealedHints: [],
-    hintsUsed: 0,
+    geneOrder: shuffled(ids, mulberry32(hashSeed(`${pathway.id}:order`))),
+    links: [],
+    knockouts: [],
+    readings: {},
+    hints: [],
+    wrongChecks: 0,
   }
 }
 
-function placementId(p: EdgeCandidate, n: number): string {
-  return `p${n}-${p.regulator}-${p.target}-${p.kind}`
+export function linkCount(puzzle: Puzzle): number {
+  return puzzle.pathway.edges.length
 }
 
-function isDuplicate(a: EdgeCandidate, b: EdgeCandidate): boolean {
-  return a.regulator === b.regulator && a.target === b.target && a.kind === b.kind
+export function samePair(a: Link, b: Link): boolean {
+  return a.regulator === b.regulator && a.target === b.target
 }
 
-export function applyEdgePlacement(puzzle: Puzzle, candidate: EdgeCandidate): Puzzle {
-  // Reject placements that duplicate the kept scaffolding or any existing placement.
-  for (const kept of puzzle.keptEdges) {
-    if (isDuplicate(kept, candidate)) {
-      throw new Error(`Edge ${candidate.regulator}→${candidate.target} is already on the board`)
-    }
-  }
-  for (const placed of puzzle.placements) {
-    if (isDuplicate(placed, candidate)) {
-      throw new Error(`Edge ${candidate.regulator}→${candidate.target} was already placed`)
-    }
-  }
-  // Reject placements that reference unknown genes.
-  const known = new Set(puzzle.pathway.genes.map((g) => g.id))
-  if (!known.has(candidate.regulator) || !known.has(candidate.target)) {
-    throw new Error(`Edge references an unknown gene`)
-  }
-  // Reject self-loops in the placement UX — none of our seed pathways have them.
-  if (candidate.regulator === candidate.target) {
-    throw new Error(`Self-loops are not allowed`)
-  }
-  const next: PlacedEdge = {
-    ...candidate,
-    placementId: placementId(candidate, puzzle.placements.length + 1),
-  }
-  return { ...puzzle, placements: [...puzzle.placements, next] }
+export function sameLink(a: Link, b: Link): boolean {
+  return samePair(a, b) && a.kind === b.kind
 }
 
-export function removeEdgePlacement(puzzle: Puzzle, placementId: string): Puzzle {
+export function isHint(puzzle: Puzzle, link: Link): boolean {
+  return puzzle.hints.some((h) => samePair(h, link))
+}
+
+/** Draw a link. Replaces a link of the other kind between the same two genes. */
+export function addLink(puzzle: Puzzle, link: Link): Puzzle {
+  if (link.regulator === link.target) throw new Error('A gene cannot link to itself here')
+  if (isHint(puzzle, link)) return puzzle
+  const { regulator, target, kind } = link
   return {
     ...puzzle,
-    placements: puzzle.placements.filter((p) => p.placementId !== placementId),
+    links: [...puzzle.links.filter((l) => !samePair(l, link)), { regulator, target, kind }],
   }
 }
 
-export function resetPlacements(puzzle: Puzzle): Puzzle {
-  return { ...puzzle, placements: [] }
+export function removeLink(puzzle: Puzzle, link: Link): Puzzle {
+  if (isHint(puzzle, link)) return puzzle
+  return { ...puzzle, links: puzzle.links.filter((l) => !samePair(l, link)) }
 }
 
-export function checkSolution(puzzle: Puzzle): CheckResult {
-  const matched = new Set<string>()
-  const correct: PlacedEdge[] = []
-  const wrong: PlacedEdge[] = []
-  for (const placement of puzzle.placements) {
-    const match = puzzle.hiddenEdges.find(
-      (h) =>
-        !matched.has(h.id) &&
-        h.regulator === placement.regulator &&
-        h.target === placement.target &&
-        h.kind === placement.kind,
-    )
-    if (match) {
-      matched.add(match.id)
-      correct.push(placement)
-    } else {
-      wrong.push(placement)
+/** Run one CRISPR experiment. Repeating a knockout changes nothing. */
+export function runKnockout(puzzle: Puzzle, geneId: string): Puzzle {
+  if (puzzle.knockouts.includes(geneId)) return puzzle
+  const profile = knockout(puzzle.geneOrder, puzzle.pathway.edges, geneId)
+  if (!profile) throw new Error(`Pathway ${puzzle.pathway.id} has no steady state`)
+  return {
+    ...puzzle,
+    knockouts: [...puzzle.knockouts, geneId],
+    readings: { ...puzzle.readings, [geneId]: profile },
+  }
+}
+
+/** Draw one correct link that the player's map lacks. */
+export function giveHint(puzzle: Puzzle): Puzzle {
+  const missing = puzzle.pathway.edges.find((e) => !puzzle.links.some((l) => sameLink(l, e)))
+  if (!missing) return puzzle
+  const next = addLink(puzzle, missing)
+  return { ...next, hints: [...next.hints, next.links[next.links.length - 1]!] }
+}
+
+/** How many of the player's links are in the real pathway. */
+export function correctLinks(puzzle: Puzzle): number {
+  return puzzle.links.filter((l) => puzzle.pathway.edges.some((e) => sameLink(l, e))).length
+}
+
+export function isSolved(puzzle: Puzzle): boolean {
+  return puzzle.links.length === linkCount(puzzle) && correctLinks(puzzle) === linkCount(puzzle)
+}
+
+export interface Fit {
+  /** What the player's map predicts for each knockout; null if it never settles. */
+  predicted: Record<string, Profile | null>
+  matched: number
+  total: number
+}
+
+/** Compare the player's map with the data they have already collected. */
+export function fitToData(puzzle: Puzzle): Fit {
+  const predicted: Fit['predicted'] = {}
+  let matched = 0
+  let total = 0
+  for (const ko of puzzle.knockouts) {
+    const mine = (predicted[ko] = knockout(puzzle.geneOrder, puzzle.links, ko))
+    for (const gene of puzzle.geneOrder) {
+      if (gene === ko) continue
+      total++
+      if (mine && readingMatches(mine[gene]!, puzzle.readings[ko]![gene]!)) matched++
     }
   }
-  const missing = puzzle.hiddenEdges.filter((h) => !matched.has(h.id))
-  const solved = missing.length === 0 && wrong.length === 0
-  return { solved, missing, wrong, correct }
+  return { predicted, matched, total }
+}
+
+/** Knockouts, hints and wrong checks all cost the same. */
+export function spent(puzzle: Puzzle): number {
+  return puzzle.knockouts.length + puzzle.hints.length + puzzle.wrongChecks
+}
+
+/** Experiments allowed for three stars. Imported pathways have no tuned value. */
+export function parFor(pathway: PathwayGraph): number {
+  return pathway.par ?? Math.ceil(pathway.genes.length / 2)
+}
+
+export function starsFor(puzzle: Puzzle): 1 | 2 | 3 {
+  const over = spent(puzzle) - parFor(puzzle.pathway)
+  if (over <= 0) return 3
+  return over <= 2 ? 2 : 1
 }

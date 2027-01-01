@@ -51,6 +51,7 @@ export const useProgressStore = create<ProgressState>()(
       },
       clearAll: () => set({ clearedPathways: [], bestStars: {} }),
     }),
-    { name: 'geneius-progress', storage },
+    // Renamed when the game changed: stars from the first version meant something else.
+    { name: 'geneius-progress-2', storage },
   ),
 )

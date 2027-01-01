@@ -1,5 +1,7 @@
 # Game Completion Implementation Plan
 
+> Superseded in part (January 2027): CRISPR knockouts and gene expression are now the whole game, so the edge-hiding puzzle, time-based score and edge-cutting described below are gone. See the README.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Take phylogenius from MVP (PR #1 – place-the-edge with 5 puzzles) to a fully playable pathway puzzle game spanning content depth, perturbation visualization, hard mode + assays, synthetic lethality, point mutations, disease campaigns and cell-type backgrounds.

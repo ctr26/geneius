@@ -42,7 +42,7 @@ export function LevelSelect() {
     <main className="level-select">
       <header>
         <h1>geneius</h1>
-        <p className="tagline">Reconstruct the pathway. Perturb it. Learn the biology.</p>
+        <p className="tagline">Knock genes out with CRISPR. Read the expression. Work out the pathway.</p>
       </header>
       {pathways === null ? (
         <p>Loading…</p>
@@ -56,7 +56,10 @@ export function LevelSelect() {
                 <Link to={`/puzzle/${p.id}`}>
                   <span className="level-difficulty">{'★'.repeat(p.difficulty)}</span>
                   <span className="level-name">{p.name}</span>
-                  <span className="level-description">{p.description}</span>
+                  <span className="level-description">
+                    {/* The description gives the answer away, so it is the reward. */}
+                    {isCleared ? p.description : `${p.genes.length} genes, ${p.edges.length} links`}
+                  </span>
                   <span
                     className="level-stars"
                     data-testid={`level-stars-${p.id}`}

@@ -5,6 +5,8 @@ export const GeneSchema = z.object({
   symbol: z.string().min(1),
   label: z.string().min(1),
   description: z.string().optional(),
+  /** A ligand, metabolite or protein fragment: it can be taken away, but not with CRISPR. */
+  notAGene: z.boolean().optional(),
 })
 export type Gene = z.infer<typeof GeneSchema>
 
@@ -28,6 +30,8 @@ export const PathwayGraphSchema = z.object({
   description: z.string(),
   source: z.string().default('hand-curated'),
   difficulty: z.number().int().min(1).max(5),
+  /** Experiments a player may spend and still earn three stars. */
+  par: z.number().int().min(1).optional(),
   genes: z.array(GeneSchema).min(2),
   edges: z.array(EdgeSchema).min(1),
 })

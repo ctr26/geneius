@@ -73,3 +73,25 @@ export function controlLevels(pathway: PathwayGraph): Record<string, number> {
   const rng = mulberry32(hashSeed(`${pathway.id}:control`))
   return Object.fromEntries(pathway.genes.map((g) => [g.id, 80 + Math.floor(rng() * 400)]))
 }
+
+const EIGHTHS = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞']
+
+/**
+ * A log2 change as the player reads it. Halving a change over and over gives
+ * fractions, so those are written as fractions; anything else gets two decimals.
+ */
+export function formatChange(change: number): string {
+  if (change === 0) return '0'
+  const sign = change > 0 ? '+' : '−'
+  const size = Math.abs(change)
+  // Readings are rounded to 0.01, so 0.13 is an eighth and 0.06 a sixteenth.
+  const eighths = Math.round(size * 8)
+  if (eighths > 0 && Math.abs(size - eighths / 8) < 0.006) {
+    const whole = Math.floor(eighths / 8)
+    const part = EIGHTHS[eighths % 8]!
+    return sign + (whole > 0 || part === '' ? whole : '') + part
+  }
+  if (size === 0.06) return `${sign}1/16`
+  if (size === 0.03) return `${sign}1/32`
+  return sign + size.toFixed(2)
+}

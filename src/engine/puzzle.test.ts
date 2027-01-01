@@ -5,7 +5,10 @@ import {
   correctLinks,
   fitToData,
   generatePuzzle,
-  giveHint,
+  giveLink,
+  giveRuleOuts,
+  isRuledOut,
+  ruleOut,
   isSolved,
   removeLink,
   runKnockout,
@@ -69,21 +72,32 @@ describe('puzzle', () => {
     expect(fitToData(addLink(addLink(p, ab), bc))).toMatchObject({ matched: 2, total: 2 })
   })
 
-  it('a hint draws a missing link and corrects one of the wrong kind', () => {
-    const p = giveHint(addLink(generatePuzzle(pathway), { ...ab, kind: 'inhibitory' }))
+  it('a given link replaces one of the wrong kind and cannot be lost', () => {
+    const p = giveLink(addLink(generatePuzzle(pathway), { ...ab, kind: 'inhibitory' }), ab)
     expect(p.links).toEqual([ab])
     expect(p.hints).toEqual([ab])
-    // Hinted links are right, so they cannot be lost and paid for twice.
+    expect(p.hintsUsed).toBe(1)
+    // Given links are right, so they cannot be lost and paid for twice.
     expect(removeLink(p, ab)).toBe(p)
     expect(addLink(p, { ...ab, kind: 'inhibitory' })).toBe(p)
-    const full = addLink(p, bc)
-    expect(giveHint(full)).toBe(full)
+    expect(ruleOut(p, ab)).toBe(p)
+    expect(giveLink(p, ab)).toBe(p)
+  })
+
+  it('a cross and a link cannot share a square', () => {
+    const ba = { regulator: 'B', target: 'A' }
+    const crossed = ruleOut(addLink(generatePuzzle(pathway), { ...ba, kind: 'activating' }), ba)
+    expect(crossed.links).toEqual([])
+    expect(isRuledOut(crossed, ba)).toBe(true)
+    const linked = addLink(crossed, { ...ba, kind: 'inhibitory' })
+    expect(isRuledOut(linked, ba)).toBe(false)
+    expect(giveRuleOuts(linked, [ba]).hintsUsed).toBe(1)
   })
 
   it('takes stars off for knockouts, hints and wrong checks alike', () => {
     const p = runKnockout(generatePuzzle(pathway), 'A')
     expect(starsFor(p)).toBe(3)
-    const more = { ...p, hints: [ab], wrongChecks: 1 }
+    const more = { ...p, hintsUsed: 1, wrongChecks: 1 }
     expect(spent(more)).toBe(3)
     expect(starsFor(more)).toBe(2)
     expect(starsFor({ ...more, wrongChecks: 2 })).toBe(1)

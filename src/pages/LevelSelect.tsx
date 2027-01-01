@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { loadPathwayCollection, pathwaysByDifficulty } from '../data/loader'
+import { viridis } from '../components/changeColour'
 import type { PathwayGraph } from '../data/types'
+import { mulberry32 } from '../engine/rng'
 import { useProgressStore } from '../store/progressStore'
 
 function starString(stars: number): string {
@@ -40,9 +42,10 @@ export function LevelSelect() {
 
   return (
     <main className="level-select">
-      <header>
+      <header className="hero">
+        <CellCloud />
         <h1>geneius</h1>
-        <p className="tagline">Knock genes out with CRISPR. Read the expression. Work out the pathway.</p>
+        <p>Knock genes out with CRISPR, read the expression, and reason out the pathway.</p>
       </header>
       {pathways === null ? (
         <p>Loading…</p>
@@ -53,13 +56,8 @@ export function LevelSelect() {
             const stars = bestStars[p.id] ?? 0
             return (
               <li key={p.id} className={isCleared ? 'cleared' : ''}>
-                <Link to={`/puzzle/${p.id}`}>
-                  <span className="level-difficulty">{'★'.repeat(p.difficulty)}</span>
+                <Link to={`/puzzle/${p.id}`} style={{ '--lane': viridis(1 - p.difficulty / 5.5) } as CSSProperties}>
                   <span className="level-name">{p.name}</span>
-                  <span className="level-description">
-                    {/* The description gives the answer away, so it is the reward. */}
-                    {isCleared ? p.description : `${p.genes.length} genes, ${p.edges.length} links`}
-                  </span>
                   <span
                     className="level-stars"
                     data-testid={`level-stars-${p.id}`}
@@ -67,11 +65,14 @@ export function LevelSelect() {
                   >
                     {starString(stars)}
                   </span>
-                  {isCleared ? (
-                    <span className="level-cleared-badge" aria-label="cleared">
-                      cleared
-                    </span>
-                  ) : null}
+                  <span className="level-description">
+                    {/* The description gives the answer away, so it is the reward. */}
+                    {isCleared ? p.description : `${p.genes.length} genes, ${p.edges.length} hidden links`}
+                  </span>
+                  <span className="level-difficulty">
+                    {DIFFICULTY[p.difficulty - 1]}
+                    {isCleared ? ', solved' : ''}
+                  </span>
                 </Link>
               </li>
             )
@@ -79,5 +80,34 @@ export function LevelSelect() {
         </ul>
       )}
     </main>
+  )
+}
+
+const DIFFICULTY = ['Warm-up', 'Easy', 'Medium', 'Hard', 'Expert']
+
+/** Clusters of cells coloured by expression, as on an embedding of single-cell data. */
+function CellCloud() {
+  const rng = mulberry32(11)
+  const normal = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng())
+  const clusters = [
+    [640, 70, 60, 0.9],
+    [760, 170, 50, 0.55],
+    [880, 80, 45, 0.25],
+    [540, 190, 40, 0.7],
+    [950, 200, 38, 0.4],
+  ] as const
+  const cells = clusters.flatMap(([cx, cy, spread, level]) =>
+    Array.from({ length: 130 }, () => ({
+      x: cx + normal() * spread,
+      y: cy + normal() * spread * 0.7,
+      t: level + normal() * 0.12,
+    })),
+  )
+  return (
+    <svg viewBox="0 0 1000 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      {cells.map((c, i) => (
+        <circle key={i} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="3.2" fill={viridis(c.t)} opacity="0.85" />
+      ))}
+    </svg>
   )
 }

@@ -1,16 +1,21 @@
 import { create } from 'zustand'
 import type { PathwayGraph } from '../data/types'
+import { nextDeduction, type Deduction } from '../engine/deduce'
 import type { Link } from '../engine/expression'
+import type { Analysis } from '../engine/identify'
 import {
   addLink,
   correctLinks,
+  clearPair,
   generatePuzzle,
-  giveHint,
+  giveLink,
+  giveRuleOuts,
   isSolved,
-  removeLink,
+  ruleOut,
   runKnockout,
   spent,
   starsFor,
+  type Pair,
   type Puzzle,
 } from '../engine/puzzle'
 
@@ -28,10 +33,14 @@ interface PuzzleState {
   start: (pathway: PathwayGraph) => void
   leave: () => void
   knockOut: (geneId: string) => void
+  /** The last step of reasoning the player asked for. */
+  deduction: Deduction | null
   link: (link: Link) => void
-  unlink: (link: Link) => void
+  cross: (pair: Pair) => void
+  erase: (pair: Pair) => void
   clearLinks: () => void
-  hint: () => void
+  /** Show the next step the data proves. Advice on what to try next is free. */
+  hint: (analysis: Analysis) => void
   check: () => Win | null
 }
 
@@ -45,16 +54,30 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => {
     puzzle: null,
     lastWrong: null,
     win: null,
-    start: (pathway) => set({ puzzle: generatePuzzle(pathway), lastWrong: null, win: null }),
-    leave: () => set({ puzzle: null, lastWrong: null, win: null }),
+    start: (pathway) =>
+      set({ puzzle: generatePuzzle(pathway), lastWrong: null, win: null, deduction: null }),
+    leave: () => set({ puzzle: null, lastWrong: null, win: null, deduction: null }),
     knockOut: (geneId) => {
       const { puzzle } = get()
       if (puzzle) set({ puzzle: runKnockout(puzzle, geneId) })
     },
+    deduction: null,
     link: (link) => edit((p) => addLink(p, link)),
-    unlink: (link) => edit((p) => removeLink(p, link)),
+    cross: (pair) => edit((p) => ruleOut(p, pair)),
+    erase: (pair) => edit((p) => clearPair(p, pair)),
     clearLinks: () => edit((p) => ({ ...p, links: p.hints })),
-    hint: () => edit(giveHint),
+    hint: (analysis) => {
+      const { puzzle, win } = get()
+      if (!puzzle || win) return
+      const symbol = (id: string) => puzzle.pathway.genes.find((g) => g.id === id)?.symbol ?? id
+      const deduction = nextDeduction(puzzle, analysis, symbol)
+      if (deduction.type === 'link') edit((p) => giveLink(p, deduction.link))
+      if (deduction.type === 'ruleOut') edit((p) => giveRuleOuts(p, deduction.pairs))
+      if (deduction.type === 'wrong') {
+        edit((p) => giveRuleOuts(clearPair(p, deduction.link), deduction.crossOut ? [deduction.link] : []))
+      }
+      set({ deduction })
+    },
     check: () => {
       const { puzzle, win } = get()
       if (!puzzle || win) return win

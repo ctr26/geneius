@@ -32,14 +32,12 @@ test.describe('geneius MVP', () => {
     await expect(page.getByTestId('perturbation-panel')).toBeVisible()
     await expect(page.getByText(/Click an edge on the board/i)).toBeVisible()
 
-    // Returning to level select should show at least one filled star next to
-    // MAPK (the d=1 tutorial only has one hidden edge, so the maximum score
-    // achievable in this flow is one star).
+    // A quick, hint-free solve earns all three stars on level select.
     await page.getByRole('link', { name: /Pick the next puzzle/i }).click()
     await expect(page.getByRole('heading', { name: /geneius/i })).toBeVisible()
     const starsText =
       (await page.getByTestId('level-stars-mapk-cascade').textContent()) ?? ''
-    expect(starsText).toMatch(/^★/)
+    expect(starsText).toBe('★★★')
   })
 
   test('rejects a placement with the wrong direction', async ({ page }) => {

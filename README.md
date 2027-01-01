@@ -8,7 +8,7 @@ A browser-based puzzle game where the player reconstructs and perturbs real mole
 
 1. **Level select** — ten textbook pathways ordered by difficulty, from the MAPK / ERK cascade (★) up to TLR4 → NF-κB (★★★★★). Cleared puzzles display a 0–3 star rating based on your best score.
 2. **Puzzle screen** — the pathway graph is shown with most edges intact and a difficulty-scaled subset hidden. Pick a **regulator**, a **target**, and an edge **kind** (activating / inhibitory) from the palette to propose a missing edge. The board updates with your placement as a dashed line. Tap **Hint** (up to three per puzzle) to reveal a missing edge as a dashed gray ghost slot; each hint costs 25 score points.
-3. **Check** — the engine compares every placement to ground truth. Correct placements turn green; wrong ones go red. Solve all hidden edges with no wrong placements to win. Your score is `correct × 100 − hints × 25 − floor(seconds / 10)` (capped, floored at 0) and converts to 0–3 stars.
+3. **Check** — the engine compares every placement to ground truth. Correct placements turn green; wrong ones go red. Solve all hidden edges with no wrong placements to win. Your score is `correct × 100 − hints × 25 − floor(seconds / 10)` (capped, floored at 0) and converts to 0–3 stars relative to the best score for that puzzle.
 
 Hidden edges are chosen deterministically from a seeded RNG (Mulberry32 keyed on `pathway-id:difficulty`) so puzzles are reproducible and shareable.
 

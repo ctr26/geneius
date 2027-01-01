@@ -1,50 +1,26 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { GenePalette } from '../components/GenePalette'
+import { ExpressionTable } from '../components/ExpressionTable'
 import { HUD } from '../components/HUD'
 import { PathwayBoard } from '../components/PathwayBoard'
 import { findPathway, loadPathwayCollection } from '../data/loader'
-import type { PathwayGraph } from '../data/types'
-import { starsForScore } from '../engine/scoring'
+import type { EdgeKind } from '../data/types'
+import { countPossibleMaps } from '../engine/identify'
+import { fitToData, linkCount, type Puzzle as PuzzleModel } from '../engine/puzzle'
 import { useProgressStore } from '../store/progressStore'
 import { usePuzzleStore } from '../store/puzzleStore'
 
-// Plotly is most of the bundle and only needed after a win.
-const PerturbationPanel = lazy(() =>
-  import('../components/PerturbationPanel').then((m) => ({ default: m.PerturbationPanel })),
-)
-
 export function Puzzle() {
-  const params = useParams<{ id: string }>()
-  const pathwayId = params.id ?? ''
-  const [pathway, setPathway] = useState<PathwayGraph | null>(null)
+  const pathwayId = useParams<{ id: string }>().id ?? ''
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [winDismissed, setWinDismissed] = useState(false)
   const puzzle = usePuzzleStore((s) => s.puzzle)
-  const lastCheck = usePuzzleStore((s) => s.lastCheck)
-  const lastScore = usePuzzleStore((s) => s.lastScore)
-  const perturbation = usePuzzleStore((s) => s.perturbation)
   const start = usePuzzleStore((s) => s.start)
-  const place = usePuzzleStore((s) => s.place)
-  const check = usePuzzleStore((s) => s.check)
-  const reset = usePuzzleStore((s) => s.reset)
-  const hint = usePuzzleStore((s) => s.hint)
-  const perturb = usePuzzleStore((s) => s.perturb)
-  const resetPerturbation = usePuzzleStore((s) => s.resetPerturbation)
-  const recordWin = useProgressStore((s) => s.recordWin)
 
   useEffect(() => {
     let alive = true
     loadPathwayCollection()
       .then((collection) => {
-        if (!alive) return
-        try {
-          const match = findPathway(collection, pathwayId)
-          setPathway(match)
-          start(match)
-        } catch (err) {
-          setLoadError(err instanceof Error ? err.message : 'Unknown error')
-        }
+        if (alive) start(findPathway(collection, pathwayId))
       })
       .catch((err) => {
         if (alive) setLoadError(err instanceof Error ? err.message : 'Unknown error')
@@ -63,22 +39,50 @@ export function Puzzle() {
       </main>
     )
   }
+  if (!puzzle || puzzle.pathway.id !== pathwayId) {
+    return (
+      <main className="puzzle-page">
+        <p>Loading puzzle…</p>
+      </main>
+    )
+  }
+  return <Bench key={pathwayId} puzzle={puzzle} />
+}
 
-  if (!pathway || !puzzle) {
-    return <main className="puzzle-page"><p>Loading puzzle…</p></main>
+function Bench({ puzzle }: { puzzle: PuzzleModel }) {
+  const { pathway, geneOrder, readings, knockouts } = puzzle
+  const { lastWrong, win, knockOut, link, unlink, clearLinks, hint, check } = usePuzzleStore()
+  const recordWin = useProgressStore((s) => s.recordWin)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [kind, setKind] = useState<EdgeKind>('activating')
+  const [shown, setShown] = useState<string | null>(null)
+  const [winDismissed, setWinDismissed] = useState(false)
+
+  const fit = useMemo(() => fitToData(puzzle), [puzzle])
+  const needed = linkCount(puzzle)
+  const possibleMaps = useMemo(
+    () => countPossibleMaps(geneOrder, readings, needed),
+    [geneOrder, readings, needed],
+  )
+
+  function handleGeneTap(id: string) {
+    if (selected === null || win) {
+      setSelected(selected === id ? null : id)
+      return
+    }
+    if (selected !== id) link({ regulator: selected, target: id, kind })
+    setSelected(null)
+  }
+
+  function handleKnockOut(id: string) {
+    knockOut(id)
+    setShown(id)
   }
 
   function handleCheck() {
     const result = check()
-    if (result.solved) {
-      setWinDismissed(false)
-      const score = usePuzzleStore.getState().lastScore ?? 0
-      recordWin(pathwayId, starsForScore(score))
-    }
-  }
-
-  function handleHint() {
-    hint()
+    setSelected(null)
+    if (result) recordWin(pathway.id, result.stars)
   }
 
   function handleExplore() {
@@ -87,51 +91,125 @@ export function Puzzle() {
     window.scrollTo({ top: 0 })
   }
 
-  const solved = lastCheck?.solved === true
+  const gene = pathway.genes.find((g) => g.id === selected)
 
   return (
     <main className="puzzle-page">
       <nav className="puzzle-nav">
         <Link to="/">← Levels</Link>
       </nav>
+      <header className="puzzle-header">
+        <h2>{pathway.name}</h2>
+        <p>
+          {win
+            ? pathway.description
+            : `${needed} links are hidden. Knock genes out, read what changes, and draw the map.`}
+        </p>
+        <details>
+          <summary>How to read the data</summary>
+          <ul>
+            <li>A knockout cuts a gene to a sixteenth of its control level: a change of −4.</li>
+            <li>
+              Each link passes half of that change to the next gene. An activating link (→) keeps
+              the sign; an inhibiting link (⊣) flips it. So −4 becomes −2 or +2, then ±1, and so on.
+            </li>
+            <li>If several links reach a gene, their effects add up.</li>
+            <li>A gene that does not change is not downstream of the one you knocked out.</li>
+          </ul>
+          <p>
+            The pathways are real. The numbers come from this simple model, not from an experiment,
+            and “expression” stands in for how active each gene is.
+          </p>
+        </details>
+      </header>
       <div className="puzzle-grid">
         <PathwayBoard
           puzzle={puzzle}
-          lastCheck={lastCheck}
-          perturbation={solved ? perturbation : null}
-          onEdgeClick={solved ? perturb : undefined}
+          solved={win !== null}
+          selected={selected}
+          profile={shown ? (readings[shown] ?? null) : null}
+          onGeneTap={handleGeneTap}
+        />
+        <section className="bench-bar" aria-label="actions">
+          {gene ? (
+            <>
+              <p>
+                <strong>{gene.symbol}</strong> {gene.label}
+              </p>
+              <div>
+                <button
+                  type="button"
+                  className="knockout"
+                  disabled={knockouts.includes(gene.id)}
+                  onClick={() => handleKnockOut(gene.id)}
+                >
+                  {knockouts.includes(gene.id)
+                    ? 'Already done'
+                    : gene.notAGene
+                      ? `Remove ${gene.symbol}`
+                      : `Knock out ${gene.symbol}`}
+                </button>
+                {win ? null : (
+                  <>
+                    <span>or tap a gene that it</span>
+                    <button
+                      type="button"
+                      aria-pressed={kind === 'activating'}
+                      onClick={() => setKind('activating')}
+                    >
+                      → activates
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={kind === 'inhibitory'}
+                      onClick={() => setKind('inhibitory')}
+                    >
+                      ⊣ inhibits
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <p>
+              {win
+                ? 'Tap a gene to knock it out and watch the finished pathway respond.'
+                : 'Tap a gene to knock it out, or to draw a link from it.'}
+            </p>
+          )}
+        </section>
+        <ExpressionTable
+          puzzle={puzzle}
+          fit={fit}
+          selected={selected}
+          onGeneTap={handleGeneTap}
+          shown={shown}
+          onShow={(id) => setShown(shown === id ? null : id)}
         />
         <HUD
           puzzle={puzzle}
-          lastCheck={lastCheck}
-          lastScore={lastScore}
+          fit={fit}
+          possibleMaps={possibleMaps}
+          lastWrong={lastWrong}
+          win={win}
           onCheck={handleCheck}
-          onReset={reset}
-          onHint={handleHint}
+          onHint={hint}
+          onClear={clearLinks}
+          onLink={link}
+          onUnlink={unlink}
         />
-        {solved ? (
-          <Suspense fallback={<section className="perturbation-panel">Loading…</section>}>
-            <PerturbationPanel
-              perturbation={perturbation}
-              pathway={pathway}
-              onReset={resetPerturbation}
-            />
-          </Suspense>
-        ) : (
-          <GenePalette genes={pathway.genes} onPlace={place} />
-        )}
       </div>
-      {solved && !winDismissed ? (
+      {win && !winDismissed ? (
         <div role="dialog" aria-label="solved" className="win-modal">
-          <h2>Pathway reconstructed</h2>
-          <p>You placed every missing edge. Nice biology.</p>
-          {lastScore !== null ? (
-            <p className="win-score" data-testid="win-score">
-              Score: <strong>{lastScore}</strong> ·{' '}
-              {'★'.repeat(starsForScore(lastScore))}
-              {'☆'.repeat(3 - starsForScore(lastScore))}
-            </p>
-          ) : null}
+          <h2>Pathway solved</h2>
+          <p className="win-stars" data-testid="win-stars" aria-label={`${win.stars} of 3 stars`}>
+            {'★'.repeat(win.stars)}
+            {'☆'.repeat(3 - win.stars)}
+          </p>
+          <p>
+            {win.spent} {win.spent === 1 ? 'experiment' : 'experiments'} used.
+          </p>
+          <p className="win-biology">{pathway.description}</p>
           <div className="win-actions">
             <button type="button" onClick={handleExplore}>
               Explore this pathway

@@ -1,77 +1,112 @@
-import type { CheckResult, Puzzle } from '../engine/puzzle'
-
-export const MAX_HINTS = 3
+import type { Link } from '../engine/expression'
+import { linkCount, parFor, spent, type Fit, type Puzzle } from '../engine/puzzle'
+import type { Win } from '../store/puzzleStore'
 
 interface Props {
   puzzle: Puzzle
-  lastCheck: CheckResult | null
-  lastScore: number | null
+  fit: Fit
+  /** Maps that still agree with every reading. */
+  possibleMaps: number
+  lastWrong: number | null
+  win: Win | null
   onCheck: () => void
-  onReset: () => void
   onHint: () => void
+  onClear: () => void
+  onLink: (link: Link) => void
+  onUnlink: (link: Link) => void
 }
 
-export function HUD({ puzzle, lastCheck, lastScore, onCheck, onReset, onHint }: Props) {
-  const totalHidden = puzzle.hiddenEdges.length
-  const placed = puzzle.placements.length
-  const correctCount = lastCheck?.correct.length ?? 0
-  const wrongCount = lastCheck?.wrong.length ?? 0
-  const missingCount = lastCheck?.missing.length ?? totalHidden - placed
-  const hintsUsed = puzzle.hintsUsed
-  const hintsRemaining = Math.max(0, MAX_HINTS - hintsUsed)
-  const allHidden = puzzle.revealedHints.length >= totalHidden
-  const solved = lastCheck?.solved === true
-  const hintDisabled = solved || hintsRemaining === 0 || allHidden
+const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', compactDisplay: 'long' })
+
+export function HUD(props: Props) {
+  const { puzzle, fit, possibleMaps, lastWrong, win } = props
+  const { pathway, links } = puzzle
+  const symbol = (id: string) => pathway.genes.find((g) => g.id === id)!.symbol
+  const needed = linkCount(puzzle)
   return (
     <aside className="hud" aria-label="puzzle status">
-      <h2>{puzzle.pathway.name}</h2>
-      <p className="hud-difficulty">Difficulty: {'★'.repeat(puzzle.pathway.difficulty)}</p>
-      <p className="hud-description">{puzzle.pathway.description}</p>
       <dl className="hud-stats">
         <div>
-          <dt>Hidden edges</dt>
-          <dd>{totalHidden}</dd>
+          <dt>Experiments used</dt>
+          <dd data-testid="spent">{win ? win.spent : spent(puzzle)}</dd>
         </div>
         <div>
-          <dt>Placed</dt>
-          <dd>{placed}</dd>
+          <dt>Three stars within</dt>
+          <dd>{parFor(pathway)}</dd>
         </div>
         <div>
-          <dt>Correct</dt>
-          <dd>{correctCount}</dd>
+          <dt>Maps that fit the data</dt>
+          <dd data-testid="possible">{compact.format(possibleMaps)}</dd>
         </div>
-        <div>
-          <dt>Wrong</dt>
-          <dd>{wrongCount}</dd>
-        </div>
-        <div>
-          <dt>Missing</dt>
-          <dd>{Math.max(0, missingCount)}</dd>
-        </div>
-        <div>
-          <dt>Hints used</dt>
-          <dd>
-            {hintsUsed}/{MAX_HINTS}
-          </dd>
-        </div>
-        {solved && lastScore !== null ? (
+        {links.length > 0 && fit.total > 0 ? (
           <div>
-            <dt>Score</dt>
-            <dd data-testid="hud-score">{lastScore}</dd>
+            <dt>Readings your map explains</dt>
+            <dd data-testid="fit">
+              {fit.matched}/{fit.total}
+            </dd>
           </div>
         ) : null}
       </dl>
-      <div className="hud-actions">
-        <button type="button" onClick={onCheck} disabled={solved || placed === 0}>
-          Check
-        </button>
-        <button type="button" onClick={onReset} disabled={placed === 0}>
-          Reset
-        </button>
-        <button type="button" onClick={onHint} disabled={hintDisabled} aria-label="hint">
-          Hint ({hintsRemaining} left)
-        </button>
-      </div>
+      {possibleMaps === 1 && !win ? (
+        <p className="hud-proof">Only one map fits. You have all the data you need.</p>
+      ) : null}
+      <h3>
+        Your map: {links.length} of {needed} links
+      </h3>
+      <ul className="link-list" aria-label="your links">
+        {links.map((l) => {
+          const name = `${symbol(l.regulator)} ${l.kind === 'inhibitory' ? '⊣' : '→'} ${symbol(l.target)}`
+          return (
+            <li key={`${l.regulator}>${l.target}`}>
+              <span>{name}</span>
+              {win ? null : (
+                <>
+                  <button
+                    type="button"
+                    aria-label={`switch ${name}`}
+                    title="Switch between activates and inhibits"
+                    onClick={() =>
+                      props.onLink({
+                        ...l,
+                        kind: l.kind === 'inhibitory' ? 'activating' : 'inhibitory',
+                      })
+                    }
+                  >
+                    {l.kind === 'inhibitory' ? '→' : '⊣'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`remove ${name}`}
+                    onClick={() => props.onUnlink(l)}
+                  >
+                    ×
+                  </button>
+                </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {win ? null : (
+        <>
+          <div className="hud-actions">
+            <button type="button" onClick={props.onCheck} disabled={links.length !== needed}>
+              Check
+            </button>
+            <button type="button" onClick={props.onHint}>
+              Hint
+            </button>
+            <button type="button" onClick={props.onClear} disabled={links.length === 0}>
+              Clear
+            </button>
+          </div>
+          <p role="status" className="hud-note">
+            {lastWrong === null
+              ? 'A hint draws one correct link. Hints and wrong checks each cost one experiment.'
+              : `Not yet: ${lastWrong} of ${needed} links are right.`}
+          </p>
+        </>
+      )}
     </aside>
   )
 }

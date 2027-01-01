@@ -1,0 +1,66 @@
+import type { EdgeKind, PathwayGraph } from '../data/types'
+import { hashSeed, mulberry32 } from './rng'
+
+export interface Link {
+  regulator: string
+  target: string
+  kind: EdgeKind
+}
+
+/** log2 fold change of a gene that has been knocked out (1/16 of control). */
+export const KNOCKOUT_LFC = -4
+/** Share of a regulator's log2 change that one link passes to its target. */
+export const LINK_STRENGTH = 0.5
+
+/** log2 fold change per gene id, rounded to the two decimals the player sees. */
+export type Profile = Record<string, number>
+
+/**
+ * Expression of every gene after one knockout, relative to control.
+ *
+ * Steady state of a linear model in log2 space: each gene's change is the sum,
+ * over its regulators, of half the regulator's change (negated for inhibitory
+ * links). The knocked-out gene is held at KNOCKOUT_LFC whatever regulates it.
+ * Solving the system rather than walking the graph makes feedback loops exact.
+ *
+ * Returns null if the links have no steady state, which a player's draft map can
+ * do but no shipped pathway does.
+ */
+export function knockout(geneIds: string[], links: Link[], target: string): Profile | null {
+  const n = geneIds.length
+  const index = new Map(geneIds.map((id, i) => [id, i]))
+  const ko = index.get(target)
+  if (ko === undefined) throw new Error(`Unknown gene ${target}`)
+
+  // Augmented matrix for (I - W) x = b.
+  const m = geneIds.map((_, r) => [...geneIds.map((_, c): number => (r === c ? 1 : 0)), 0])
+  for (const link of links) {
+    const row = index.get(link.target)
+    const col = index.get(link.regulator)
+    if (row === undefined || col === undefined) throw new Error('Link references an unknown gene')
+    if (row === ko) continue
+    m[row]![col]! -= link.kind === 'inhibitory' ? -LINK_STRENGTH : LINK_STRENGTH
+  }
+  m[ko]![n] = KNOCKOUT_LFC
+
+  for (let c = 0; c < n; c++) {
+    let pivot = c
+    for (let r = c + 1; r < n; r++) if (Math.abs(m[r]![c]!) > Math.abs(m[pivot]![c]!)) pivot = r
+    if (Math.abs(m[pivot]![c]!) < 1e-9) return null
+    ;[m[c], m[pivot]] = [m[pivot]!, m[c]!]
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue
+      const f = m[r]![c]! / m[c]![c]!
+      if (f !== 0) for (let k = c; k <= n; k++) m[r]![k]! -= f * m[c]![k]!
+    }
+  }
+  return Object.fromEntries(
+    geneIds.map((id, i) => [id, Math.round((m[i]![n]! / m[i]![i]!) * 100) / 100 + 0]),
+  )
+}
+
+/** Made-up control expression levels, fixed per pathway. */
+export function controlLevels(pathway: PathwayGraph): Record<string, number> {
+  const rng = mulberry32(hashSeed(`${pathway.id}:control`))
+  return Object.fromEntries(pathway.genes.map((g) => [g.id, 80 + Math.floor(rng() * 400)]))
+}

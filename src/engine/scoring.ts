@@ -21,10 +21,14 @@ export function computeScore({ correct, hintsUsed, elapsedSeconds }: ScoreInput)
   return Math.max(0, base - hintPenalty - timePenalty)
 }
 
-/** Convert a numeric score into a 0..3 star rating. */
-export function starsForScore(score: number): 0 | 1 | 2 | 3 {
-  if (score >= 250) return 3
-  if (score >= 150) return 2
-  if (score >= 50) return 1
+/**
+ * Convert a score into a 0..3 star rating, relative to the best score the
+ * puzzle allows (100 per hidden edge), so short puzzles can earn three stars.
+ */
+export function starsForScore(score: number, hiddenEdges: number): 0 | 1 | 2 | 3 {
+  const perThreeEdges = (score * 3) / hiddenEdges
+  if (perThreeEdges >= 250) return 3
+  if (perThreeEdges >= 150) return 2
+  if (perThreeEdges >= 50) return 1
   return 0
 }

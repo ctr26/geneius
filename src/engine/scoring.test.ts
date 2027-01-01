@@ -27,14 +27,16 @@ describe('computeScore', () => {
 })
 
 describe('starsForScore', () => {
-  it('maps score to 0..3 stars at documented thresholds', () => {
-    expect(starsForScore(0)).toBe(0)
-    expect(starsForScore(49)).toBe(0)
-    expect(starsForScore(50)).toBe(1)
-    expect(starsForScore(149)).toBe(1)
-    expect(starsForScore(150)).toBe(2)
-    expect(starsForScore(249)).toBe(2)
-    expect(starsForScore(250)).toBe(3)
-    expect(starsForScore(1000)).toBe(3)
+  it('gives three stars for a perfect score on every puzzle size', () => {
+    for (const edges of [1, 2, 3, 4, 5]) expect(starsForScore(edges * 100, edges)).toBe(3)
+  })
+
+  it('keeps the original thresholds on three-edge puzzles', () => {
+    for (const [score, stars] of [[0, 0], [49, 0], [50, 1], [149, 1], [150, 2], [249, 2], [250, 3]] as const)
+      expect(starsForScore(score, 3)).toBe(stars)
+  })
+
+  it('takes a star off a one-edge puzzle solved with a hint', () => {
+    expect(starsForScore(75, 1)).toBe(2)
   })
 })

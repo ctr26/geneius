@@ -73,7 +73,7 @@ export function Puzzle() {
     if (result.solved) {
       setWinDismissed(false)
       const score = usePuzzleStore.getState().lastScore ?? 0
-      recordWin(pathwayId, starsForScore(score))
+      recordWin(pathwayId, starsForScore(score, puzzle!.hiddenEdges.length))
     }
   }
 
@@ -128,8 +128,8 @@ export function Puzzle() {
           {lastScore !== null ? (
             <p className="win-score" data-testid="win-score">
               Score: <strong>{lastScore}</strong> ·{' '}
-              {'★'.repeat(starsForScore(lastScore))}
-              {'☆'.repeat(3 - starsForScore(lastScore))}
+              {'★'.repeat(starsForScore(lastScore, puzzle.hiddenEdges.length))}
+              {'☆'.repeat(3 - starsForScore(lastScore, puzzle.hiddenEdges.length))}
             </p>
           ) : null}
           <div className="win-actions">
